@@ -526,3 +526,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .previous-squad-fixture summary{cursor:pointer;font-weight:750;color:#20563e;min-height:44px;padding:12px 0;line-height:1.4}
 .previous-squad-content{padding-bottom:10px}
 .previous-squad-upcoming{font-weight:700;font-size:13px;color:#20563e;margin:0 0 6px}
+
+.previous-squad-na{border-top:1px solid #dce7de;margin-top:10px;padding:12px 0;color:#20563e;font-size:14px;overflow-wrap:anywhere}
+.previous-squad-na p{margin:4px 0 0;color:#526d5c;font-size:13px}
