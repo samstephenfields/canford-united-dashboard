@@ -24,9 +24,9 @@
   <meta name="twitter:description" content="Recorded results, league standings, opposition form, player statistics and the next-match briefing.">
   <meta name="twitter:image" content="https://samstephenfields.github.io/canford-united-dashboard/assets/whatsapp-preview.png?v=20261109">
   <link rel="icon" type="image/png" href="assets/canford-crest.png">
-  <link rel="stylesheet" href="assets/styles.css?v=20261129-previous-squad">
+  <link rel="stylesheet" href="assets/styles.css?v=20261129-streamlined">
   <script src="assets/forecast.js?v=20261109-2" defer></script>
-  <script src="assets/app.js?v=20261129-previous-squad" defer></script>
+  <script src="assets/app.js?v=20261129-streamlined" defer></script>
 </head>
 <body>
   <div class="site-shell">
@@ -42,7 +42,7 @@
           <a href="#form">Season form</a>
           <a href="#squad">Squad</a>
         </nav>
-        <a class="header-link" href="https://fulltime.thefa.com/index.html?league=3520598" target="_blank" rel="noopener noreferrer">FA Full-Time <span aria-hidden="true">↗</span></a>
+
       </div>
     </header>
 
@@ -53,7 +53,7 @@
           <div class="hero-copy">
             <div class="eyebrow"><span class="pulse"></span> DORSET SENIOR LEAGUE <span class="dot-sep">•</span> 2026 / 27</div>
             <h1>Results. Form.<br><em>The next match.</em></h1>
-            <p>Follow Canford's recorded Dorset Senior League results, current position, opponent form and player statistics. Prepare for the next fixture using what has happened so far.</p>
+            <p>League results, match preparation and squad statistics.</p>
             <div class="hero-actions">
               <a href="#scouting" class="btn btn-primary">Matchweek briefing <span aria-hidden="true">→</span></a>
               <a href="#table" class="btn btn-outline">View league table <span aria-hidden="true">↗</span></a>
@@ -78,7 +78,7 @@
       <div class="wrap content">
         <div class="data-strip">
           <div class="data-status"><span id="data-light" class="status-light"></span><span id="data-status-text">Loading results…</span></div>
-          <a id="official-fixtures" class="data-fixtures-link" href="https://fulltime.thefa.com/displayTeam.html?divisionseason=293688393&amp;teamID=208163315" target="_blank" rel="noopener noreferrer">Fixtures ↗</a>
+
         </div>
 
         <section class="section scouting-section matchweek-section" id="scouting" aria-labelledby="scouting-title">
@@ -86,7 +86,7 @@
           <div class="section-heading-row">
             <div>
               <h2 id="scouting-title">Next match &amp; opposition</h2>
-              <p class="section-intro">The next fixture, what its result could change in the table, and what the opposition's recorded form tells us.</p>
+              <p class="section-intro">Next fixture, result implications and opposition analysis.</p>
             </div>
           </div>
           <div class="matchweek-content">
@@ -95,14 +95,14 @@
               <h3 id="briefing-title">What does the next result change?</h3>
               <div id="briefing-match" class="briefing-match"><div class="loading-state">Checking scheduled fixtures…</div></div>
               <div id="briefing-scenarios" class="briefing-scenarios"></div>
-              <p class="decision-note">Illustrative 1–0 win, 0–0 draw or 0–1 defeat. Points and provisional position are calculated from the latest recorded standings, assuming no other teams play. This is not a season-end prediction.</p>
+              <p class="decision-note">Assumes a 1–0 win, 0–0 draw or 0–1 defeat, with no other teams playing. This is not a season-end prediction.</p>
             </article>
             <article id="previous-meeting-squad" class="previous-squad-card" aria-live="polite" hidden></article>
             <div id="scouting-details" class="matchweek-opposition" aria-labelledby="opposition-title">
               <div class="section-heading-row matchweek-opposition-heading">
                 <div>
                   <h3 id="opposition-title">Opposition form &amp; context</h3>
-                  <p class="section-intro">Review any league opponent, including teams already played twice. Select a result for match details.</p>
+                  <p class="section-intro">Review any league opponent, including teams already played twice. Tap a result for details.</p>
                 </div>
                 <div class="scout-select-wrap"><label for="scout-opponent">Opponent</label><select id="scout-opponent" class="target-select"><option value="">Loading clubs…</option></select></div>
               </div>
@@ -117,26 +117,23 @@
             <div id="scout-match-detail" class="form-match-detail" aria-live="polite" aria-atomic="true">
               <div class="loading-state">Select a result to view match details.</div>
             </div>
-            <p id="scout-results-coverage" class="scout-results-coverage"></p>
-            <div class="scout-source-links">
-              <a href="https://fulltime.thefa.com/results/2/25.html?selectedSeason=242517082&amp;selectedFixtureGroupAgeGroup=0&amp;previousSelectedFixtureGroupAgeGroup=&amp;selectedFixtureGroupKey=1_293688393&amp;previousSelectedFixtureGroupKey=1_293688393&amp;selectedDateCode=&amp;selectedRelatedFixtureOption=3&amp;selectedClub=&amp;previousSelectedClub=&amp;selectedTeam=" target="_blank" rel="noopener noreferrer">Official FA results ↗</a>
-              <a href="https://www.nonleaguematters.co.uk/divisions/117/" target="_blank" rel="noopener noreferrer">Full verified match list ↗</a>
-            </div>
+            <p id="scout-results-coverage" class="scout-results-coverage" hidden></p>
+
           </div>
             </div>
           </div>
         </section>
 
         <section class="section" id="table" aria-labelledby="table-title">
-          <div class="section-topline"><span class="section-label">02 / LEAGUE TABLE</span><a id="official-table" href="https://fulltime.thefa.com/index.html?league=3520598" target="_blank" rel="noopener noreferrer" class="section-link">Official FA table ↗</a></div>
-          <div class="section-heading-row"><div><h2 id="table-title">The competition</h2><p class="section-intro">Recorded league standings based on results already played. Compare points, goal difference and games played.</p></div></div>
-          <div class="table-card"><p class="mobile-table-hint">Swipe sideways for all league columns.</p><div class="table-scroll" role="region" aria-label="League table, scroll horizontally for all columns" tabindex="0"><table><thead id="league-head"><tr><th class="pos-col">#</th><th class="club-col">CLUB</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>PTS</th></tr></thead><tbody id="league-body"><tr><td colspan="8">Loading league table…</td></tr></tbody></table></div><div class="table-footnote" id="table-note">Source: FA Full-Time · 2026/27</div></div>
+          <div class="section-topline"><span class="section-label">02 / LEAGUE TABLE</span></div>
+          <div class="section-heading-row"><div><h2 id="table-title">The competition</h2><p class="section-intro">Recorded league standings.</p></div></div>
+          <div class="table-card"><p class="mobile-table-hint">Swipe sideways for all league columns.</p><div class="table-scroll" role="region" aria-label="League table, scroll horizontally for all columns" tabindex="0"><table><thead id="league-head"><tr><th class="pos-col">#</th><th class="club-col">CLUB</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>PTS</th></tr></thead><tbody id="league-body"><tr><td colspan="8">Loading league table…</td></tr></tbody></table></div><div class="table-footnote" id="table-note">Results source: NonLeagueMatters</div></div>
         </section>
 
         <section class="section form-section" id="form" aria-labelledby="form-title">
           <div class="section-topline"><span class="section-label">03 / SEASON FORM</span><span class="tiny-note">CANFORD LEAGUE MATCHES ONLY</span></div>
           <h2 id="form-title">Results across the season</h2>
-          <p class="section-intro form-intro">Every completed league match, in date order. Select a W, D or L to view that result.</p>
+          <p class="section-intro form-intro">Tap a result for match details.</p>
           <div class="form-history-card">
             <div class="form-history-top">
               <span class="card-overline">MATCH-BY-MATCH FORM <span class="form-direction">EARLIEST → LATEST</span></span>
@@ -151,7 +148,7 @@
             <div class="form-stat"><span>Points per match</span><strong id="stats-ppg">1.25</strong></div>
             <div class="form-stat"><span>Goals scored / match</span><strong id="stats-gf">2.50</strong></div>
             <div class="form-stat"><span>Goals conceded / match</span><strong id="stats-ga">2.13</strong></div>
-            <div class="form-stat"><span>Goal difference</span><strong id="stats-gd">+3</strong></div>
+
           </div>
         </section>
 
@@ -190,7 +187,7 @@
               </table>
             </div>
             <div class="squad-card-bottom">
-              <div id="squad-definitions" class="squad-definitions" aria-label="Player statistics definitions">
+              <details class="squad-definitions-toggle"><summary>Player statistics explained</summary><div id="squad-definitions" class="squad-definitions" aria-label="Player statistics definitions">
                 <p><strong>Apps</strong> Named in the matchday squad, even if unused.</p>
                 <p><strong>G</strong> Player goals, excluding own goals.</p>
                 <p><strong>A</strong> Final pass or touch creating a goal.</p>
@@ -198,13 +195,14 @@
                 <p><strong>Goal Involvements</strong> Goals + assists + pre-assists.</p>
                 <p><strong>Goals Conceded</strong> Team goals conceded in matches named in the squad, divided by squad appearances (including unused players). A squad-level average, not individual defensive responsibility.</p>
               </div>
+              </details>
               <p id="squad-status" class="squad-snapshot" role="status">Loading club records…</p>
             </div>
           </div>
         </section>
       </div>
     </main>
-    <footer class="footer"><div class="wrap footer-inner"><div><strong>CANFORD UNITED FC</strong><span>Independent team season dashboard · 2026/27</span></div><div class="footer-sources"><a href="https://fulltime.thefa.com/index.html?league=3520598" target="_blank" rel="noopener noreferrer">FA Full-Time ↗</a><a href="https://www.nonleaguematters.co.uk/divisions/117/" target="_blank" rel="noopener noreferrer">Results: NonLeagueMatters ↗</a><span>Not affiliated with the FA or NonLeagueMatters</span></div></div></footer>
+    <footer class="footer"><div class="wrap footer-inner"><div><strong>CANFORD UNITED FC</strong><span>Independent team season dashboard · 2026/27</span></div><div class="footer-sources"><a href="https://fulltime.thefa.com/index.html?league=3520598" target="_blank" rel="noopener noreferrer">FA Full-Time ↗</a><a href="https://www.nonleaguematters.co.uk/divisions/117/" target="_blank" rel="noopener noreferrer">Results &amp; fixtures: NonLeagueMatters ↗</a><span>Not affiliated with the FA or NonLeagueMatters</span></div></div></footer>
   </div>
   <nav class="mobile-section-nav" aria-label="Quick dashboard navigation">
     <a href="#scouting"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Matchweek</a>
