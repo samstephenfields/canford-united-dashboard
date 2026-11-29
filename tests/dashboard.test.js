@@ -34,11 +34,11 @@ const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 assert.equal(ids.length,new Set(ids).size,'HTML element IDs must be unique');
 for(const id of [
  'current-position','hero-points','hero-played','hero-left','hero-next-fixture',
- 'data-status-text','official-fixtures','official-table',
+ 'data-status-text',
  'scouting','scouting-details','scout-opponent','scout-card','scout-form-badges','scout-form-summary',
  'scout-match-detail','scout-results-coverage','briefing','briefing-match',
  'briefing-scenarios','league-body','table-note','form','form-badges',
- 'form-summary','form-match-detail','stats-ppg','stats-gf','stats-ga','stats-gd',
+ 'form-summary','form-match-detail','stats-ppg','stats-gf','stats-ga',
  'squad','squad-rows','squad-sort','squad-status','squad-subtitle','squad-definitions'
 ]) assert(ids.includes(id),'Missing factual dashboard element: '+id);
 for(const id of ['targets','predictor','forecast','target-rank','forecast-points',
@@ -75,7 +75,7 @@ assert(html.includes('id="previous-meeting-squad"'));
 assert(Array.isArray(squad.matchSquads));
 for(const record of squad.matchSquads){assert(record.players.length>0);assert.equal(new Set(record.players).size,record.players.length);assert(record.players.every(n=>squad.players.some(p=>p.name===n)));}
 
-assert(app.includes('function recentOpponentForm('));
+assert(!app.includes('function recentOpponentForm('));
 assert(app.includes('Match dates require verification'));
 assert(app.includes("fetch('data/squad.json',{cache:'no-cache'})"));
 assert(app.includes("fetch('data/season.json',{cache:'no-cache'})"));
@@ -177,7 +177,7 @@ assert(cssMobile.includes('(orientation:landscape) and (max-height:600px)'),
  'Short landscape viewports must receive mobile-specific layout');
 assert(cssMobile.includes('.squad-scroll{width:100%;max-width:100%;touch-action:pan-x pan-y}'),
  'Statistics table must remain independently scrollable');
-assert(html.includes('styles.css?v=20261129-previous-squad'),
+assert(html.includes('styles.css?v=20261129-streamlined'),
  'Updated mobile CSS must bypass browser caches');
 assert(html.includes('class="mobile-section-nav"'));
 assert(html.includes('Swipe sideways for all league columns.'));
@@ -185,6 +185,11 @@ assert(stylesheet.includes('env(safe-area-inset-bottom,0px)'));
 assert(stylesheet.includes('prefers-reduced-motion:reduce'));
 assert(stylesheet.includes('min-width:48px;min-height:48px'));
 assert(!html.includes('>GI</abbr>'));
+assert(!html.includes('class="header-link"'));
+assert(!html.includes('id="stats-gd"'));
+assert(html.includes('<details class="squad-definitions-toggle">'));
+assert(!app.includes('View scouting details'));
+assert(!app.includes('Recent opposition results:'));
 assert(html.includes('Review any league opponent, including teams already played twice.'));
 assert(html.includes('A squad-level average, not individual defensive responsibility.'));
 assert(!html.includes('id="squad-source"'),'Private workbook link must not be published');
@@ -245,6 +250,11 @@ async function run(){
  site.el('scout-opponent').listeners.change({target:{value:scout}});
  assert(site.el('scout-card').innerHTML.includes('Westland'));
  const previousSquadMarkup=site.el('previous-meeting-squad').innerHTML;
+ const todayUK=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+ const dateKey=['year','month','day'].map(k=>todayUK.find(p=>p.type===k).value).join('-');
+ const firstTwo=data.scheduledFixtures.filter(f=>f.date>=dateKey&&!data.results.some(r=>r.home===f.home&&r.away===f.away)).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,2);
+ for(const f of firstTwo){if(data.results.some(r=>r.home===f.away&&r.away===f.home&&r.date<f.date))assert(previousSquadMarkup.includes(F.opponent(f,data.team)));}
+
  const previousSquadHidden=site.el('previous-meeting-squad').hidden;
  site.el('scout-opponent').listeners.change({target:{value:'Parley'}});
  assert.equal(site.el('previous-meeting-squad').innerHTML,previousSquadMarkup);

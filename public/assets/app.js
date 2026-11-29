@@ -16,12 +16,13 @@
   return get('year')+'-'+get('month')+'-'+get('day');
  }
  const rankText=n=>n+F.ordinal(n).toLowerCase();
- function nextScheduledFixture(){
+ function upcomingScheduledFixtures(){
   const remaining=new Set(F.remainingFixtures(STATE.data).map(f=>f.id));
   return (STATE.data.scheduledFixtures||[])
    .filter(f=>f.date&&f.date>=ukDate()&&remaining.has(F.key(f.home,f.away)))
-   .sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||''))[0]||null;
+   .sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||''));
  }
+ function nextScheduledFixture(){return upcomingScheduledFixtures()[0]||null;}
  function teamRank(name){
   const rows=[...STATE.data.standings].sort((a,b)=>b.points-a.points||b.gd-a.gd||a.name.localeCompare(b.name));
   return rows.findIndex(r=>r.name===name)+1;
@@ -39,13 +40,6 @@
   rows.sort((a,b)=>b.points-a.points||b.gd-a.gd||a.name.localeCompare(b.name));
   return {position:rows.findIndex(r=>r.name===team)+1,points:us.points};
  }
- function recentOpponentForm(opponent){
-  const results=opponentResults(opponent);
-  if(!results.length)return 'No recorded results';
-  // Do not present an apparent chronology if source dates have collapsed.
-  if(results.some((r,i)=>i>0&&r.date===results[i-1].date))return 'Match dates require verification';
-  return results.slice(-5).map(r=>selfResult(r,opponent).type).join(' · ')+' (oldest to newest)';
- }
  function renderBriefing(){
   const next=nextScheduledFixture();
   if(!next){
@@ -61,10 +55,7 @@
   const venue=next.venue&&next.venue!=='Venue TBC'?next.venue:'Venue to be confirmed';
   $('briefing-match').innerHTML='<div class="briefing-status">'+(home?'HOME':'AWAY')+' · NEXT CONFIRMED FIXTURE</div>'+
    '<div class="briefing-opponent">'+esc(opponent)+'</div>'+
-   '<div class="briefing-info">'+esc(when)+' · '+esc(next.time||'Kick-off TBC')+' · '+esc(venue)+'</div>'+
-   '<div class="briefing-info">Opposition currently '+rankText(teamRank(opponent))+' in the league · '+
-   '<a href="#scouting" id="briefing-scout-link">View scouting details ↗</a></div>'+
-   '<div class="briefing-info">Recent opposition results: '+esc(recentOpponentForm(opponent))+'</div>';
+   '<div class="briefing-info">'+esc(when)+' · '+esc(next.time||'Kick-off TBC')+' · '+esc(venue)+'</div>';
   $('briefing-scenarios').innerHTML=[['win','Win'],['draw','Draw'],['loss','Loss']].map(([code,label])=>{
    const r=provisionalNextResult(next,code);
    if(!r)return '';
@@ -153,43 +144,52 @@
     ' against '+esc(opponent)+', '+esc(shortDate(r.date))+'">'+type+'</button>'+
     '<span class="form-match-date">'+esc(shortDate(r.date))+'</span></div>';
   }).join(''):'<span class="form-empty">No recorded matches yet</span>';
-  text('scout-results-coverage',complete?
-   'All '+played+' league results currently shown in the standings are available.':
-   'Partial record: '+results.length+' of '+played+' completed league matches are available in this snapshot. Missing results are not shown.');
+  const ambiguousDates=results.some((r,i)=>i>0&&r.date===results[i-1].date);
+  const coverage=$('scout-results-coverage');
+  coverage.hidden=complete&&!ambiguousDates;
+  text('scout-results-coverage',[
+   !complete?'Partial record: '+results.length+' of '+played+' completed league matches.':'',
+   ambiguousDates?'Match dates require verification; chronological order may be unreliable.':''
+  ].filter(Boolean).join(' '));
   if(STATE.scoutMatchIndex===null||STATE.scoutMatchIndex>=results.length){
    STATE.scoutMatchIndex=Math.max(0,results.length-1);
   }
   renderScoutingMatchDetail();
   rail.scrollLeft=rail.scrollWidth;
  }
- function renderPreviousMeetingSquad(){
-  const target=$('previous-meeting-squad');
-  const next=nextScheduledFixture();
-  target.hidden=true;
-  target.innerHTML='';
-  if(!next)return;
+ function previousSquadMarkup(next){
   const team=STATE.data.team;
   const opponent=F.opponent(next,team);
   // Only the opposite home/away league meeting before this scheduled fixture.
   const previous=STATE.data.results.filter(r=>r.home===next.away&&r.away===next.home&&r.date<next.date)
    .sort((a,b)=>b.date.localeCompare(a.date))[0];
-  const heading='<h3>Previous meeting squad · '+esc(opponent)+'</h3>';
-  if(!previous)return;
-  target.hidden=false;
+  const heading='<p class="previous-squad-upcoming">Upcoming: '+esc(shortDate(next.date))+' · '+(next.home===team?'Home':'Away')+'</p>';
+  if(!previous)return '';
   const venue=previous.home===team?'Home':'Away';
   const result=selfResult(previous,team);
   const meta='<p class="previous-squad-meta">'+esc(shortDate(previous.date))+' · '+venue+' · Canford '+result.gf+'–'+result.ga+' '+esc(opponent)+'</p>';
   const records=SQUAD.data?.matchSquads;
   const record=Array.isArray(records)?records.find(r=>r.opponent===opponent&&r.date===previous.date&&r.venue===venue):null;
-  if(!record||!Array.isArray(record.players)||!record.players.length){target.innerHTML=heading+meta+'<p class="form-empty">Matchday squad unavailable for this meeting.</p>';return;}
+  if(!record||!Array.isArray(record.players)||!record.players.length){return heading+meta+'<p class="form-empty">Matchday squad unavailable for this meeting.</p>';}
   const roster=new Map(SQUAD.data.players.map(p=>[p.name,p]));
-  if(new Set(record.players).size!==record.players.length||record.players.some(n=>typeof n!=='string'||!roster.has(n))){target.innerHTML=heading+meta+'<p class="form-empty">Matchday squad could not be verified.</p>';return;}
+  if(new Set(record.players).size!==record.players.length||record.players.some(n=>typeof n!=='string'||!roster.has(n))){return heading+meta+'<p class="form-empty">Matchday squad could not be verified.</p>';}
   const groups=[['GK','Goalkeepers'],['DEF','Defenders'],['MID','Midfielders'],['ATT','Attackers']];
-  target.innerHTML=heading+meta+'<p class="previous-squad-count">'+record.players.length+' named in the matchday squad</p>'+
+  return heading+meta+'<p class="previous-squad-count">'+record.players.length+' named in the matchday squad</p>'+
    '<div class="previous-squad-groups">'+groups.map(([pos,label])=>{
     const names=record.players.filter(n=>roster.get(n).position===pos);
     return names.length?'<div class="previous-squad-group"><h4>'+label+'</h4><ul>'+names.map(n=>'<li>'+esc(n)+(roster.get(n).status==='Left'?' <span class="squad-left">Left</span>':'')+'</li>').join('')+'</ul></div>':'';
    }).join('')+'</div><p class="previous-squad-note">Includes unused players. Positions and Left status reflect current club records, not the starting lineup.</p>';
+ }
+ function renderPreviousMeetingSquad(){
+  const target=$('previous-meeting-squad');
+  const panels=upcomingScheduledFixtures().slice(0,2).map(next=>{
+   const markup=previousSquadMarkup(next);
+   if(!markup)return '';
+   const opponent=F.opponent(next,STATE.data.team);
+   return '<details class="previous-squad-fixture"><summary>'+esc(opponent)+' · '+esc(shortDate(next.date))+' ('+(next.home===STATE.data.team?'H':'A')+')</summary><div class="previous-squad-content">'+markup+'</div></details>';
+  }).filter(Boolean);
+  target.hidden=!panels.length;
+  target.innerHTML=panels.length?'<h3>Previous meeting squads</h3>'+panels.join(''):'';
  }
  function renderScoutingCard(){
   const name=STATE.scoutOpponent,data=STATE.data;
@@ -200,6 +200,7 @@
    $('scout-match-detail').innerHTML='';
    text('scout-form-summary','No results');
    text('scout-results-coverage','');
+   $('scout-results-coverage').hidden=true;
    return;
   }
   const row=data.standings.find(t=>t.name===name);
@@ -212,6 +213,8 @@
    .sort((a,b)=>b.date.localeCompare(a.date));
   const recentHead=headToHead[0];
   const prev=recentHead?selfResult(recentHead,data.team):null;
+  const upcoming=nextScheduledFixture();
+  const sameReturn=recentHead&&upcomingScheduledFixtures().slice(0,2).some(f=>recentHead.home===f.away&&recentHead.away===f.home&&recentHead.date<f.date);
   const past=recentHead?esc(shortDate(recentHead.date))+' · '+esc(prev.gf+'–'+prev.ga)+' '+prev.type+
    ' for Canford ('+(recentHead.home===data.team?'home':'away')+')'
    :'No recorded meeting between the clubs this season.';
@@ -222,21 +225,13 @@
     shortDate(nextFixture.date)+' · '+(nextFixture.home===data.team?'Home':'Away'):
     'Remaining fixture date TBC';
   card.innerHTML='<div class="scout-card-head"><div><h3 class="scout-card-title">'+esc(name)+'</h3>'+
-    '<div class="scout-card-meta">'+row.won+'W · '+row.drawn+'D · '+row.lost+'L · '+row.played+
-    ' played · '+(fixtures.length?'Next meeting: ':'')+esc(nextText)+'</div></div>'+
+    '<div class="scout-card-meta">'+(upcoming&&F.opponent(upcoming,data.team)===name?'':(fixtures.length?'Next meeting: ':'')+esc(nextText))+'</div></div>'+
     '<div class="scout-position"><strong>'+rankText(rank)+'</strong><span>Current place</span></div></div>'+
     '<div class="scout-metrics">'+
     [['Points',row.points],['Points / game',ppg],['Goals scored',gf],['Goals conceded',ga]].map(([label,value])=>
      '<div class="scout-metric"><span>'+label+'</span><strong>'+value+'</strong></div>').join('')+
-    '</div><div class="scout-insights scout-insights-single"><div class="scout-insight"><strong>PREVIOUS CANFORD MEETING</strong><p>'+past+'</p></div></div>';
+    '</div>'+(sameReturn?'':'<div class="scout-insights scout-insights-single"><div class="scout-insight"><strong>PREVIOUS CANFORD MEETING</strong><p>'+past+'</p></div></div>');
   renderScoutingTimeline();
- }
- function openScout(name){
-  STATE.scoutOpponent=name;
-  STATE.scoutMatchIndex=null;
-  $('scout-opponent').value=name;
-  renderScoutingCard();
-  $('scouting-details').scrollIntoView({behavior:'smooth',block:'start'});
  }
  function renderTable(){
   const data=STATE.data;
@@ -260,10 +255,7 @@
   text('hero-next-fixture',next?shortDate(next.date)+' · '+F.opponent(next,data.team)+' ('+(next.home===data.team?'Home':'Away')+')':'Check the fixture list for confirmed dates');
   text('stats-ppg',((cur.won*3+cur.drawn)/cur.played).toFixed(2));
   text('stats-gf',cur.gf!=null?(cur.gf/cur.played).toFixed(2):'—');text('stats-ga',cur.ga!=null?(cur.ga/cur.played).toFixed(2):'—');
-  text('stats-gd',(cur.gd>0?'+':'')+cur.gd);
   renderSeasonForm();
-  const officialTeam=$('official-fixtures'),officialTable=$('official-table');
-  officialTeam.href=data.officialTeamUrl;officialTable.href=data.officialTableUrl;
   const checkedOk=data.lastCheckStatus==='ok';
   const verifiedDate=shortDate(data.dataAsOf);
   const checkStatus=data.lastCheckStatus==='failed'?' · Auto-refresh unavailable':'';
@@ -397,11 +389,6 @@
    if(!chip)return;
    STATE.scoutMatchIndex=Number(chip.dataset.scoutMatchIndex);
    renderScoutingMatchDetail();
-  });
-  $('briefing-match').addEventListener('click',ev=>{
-   if(ev.target.closest('#briefing-scout-link')){
-    const next=nextScheduledFixture();if(next)openScout(F.opponent(next,STATE.data.team));
-   }
   });
   $('squad-sort').addEventListener('change',ev=>{
    if(!SQUAD_SORTS.includes(ev.target.value))return;
