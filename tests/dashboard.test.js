@@ -244,9 +244,11 @@ async function run(){
  const scout='Westland Sports Reserves';
  site.el('scout-opponent').listeners.change({target:{value:scout}});
  assert(site.el('scout-card').innerHTML.includes('Westland'));
+ const previousSquadMarkup=site.el('previous-meeting-squad').innerHTML;
+ const previousSquadHidden=site.el('previous-meeting-squad').hidden;
  site.el('scout-opponent').listeners.change({target:{value:'Parley'}});
- assert(site.el('previous-meeting-squad').innerHTML.includes('Ethan Colebrook'));
- assert(site.el('previous-meeting-squad').innerHTML.includes('16 named'));
+ assert.equal(site.el('previous-meeting-squad').innerHTML,previousSquadMarkup);
+ assert.equal(site.el('previous-meeting-squad').hidden,previousSquadHidden);
  site.el('scout-opponent').listeners.change({target:{value:scout}});
  const opponentMarkup=site.el('scout-opponent').innerHTML;
  const allOpponents=data.standings.filter(t=>t.name!==data.team).map(t=>t.name);
