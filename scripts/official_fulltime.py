@@ -22,7 +22,7 @@ MAX_PAGES = 20
 
 
 def source_url(page, page_number=1):
-    if page not in ("results", "table"):
+    if page not in ("results", "table", "fixtures"):
         raise ValueError("Unexpected FA Full-Time page")
     params = {
         "selectedSeason": SEASON_ID,
@@ -47,7 +47,7 @@ def source_url(page, page_number=1):
         })
     if not isinstance(page_number, int) or not (1 <= page_number <= MAX_PAGES):
         raise ValueError("Invalid results page number")
-    return OFFICIAL_HOST + f"/results/{page_number}/{PAGE_SIZE}.html?" + urlencode(params)
+    return OFFICIAL_HOST + f"/{page}/{page_number}/{PAGE_SIZE}.html?" + urlencode(params)
 
 
 def fetch_page(page, page_number=1):
@@ -146,6 +146,42 @@ def parse_results(html):
             "awayScore": match.group(2),
         })
     return output
+
+
+def parse_fixtures(html):
+    soup = BeautifulSoup(html, "html.parser")
+    root = soup.select_one("#fixtures-list")
+    if not root:
+        raise ValueError("Official fixtures-list element was not found")
+    output = []
+    for date in root.select(".datetime-col"):
+        row = find_match_row(date, root)
+        if row is None or clean(row.select_one(".fg-col")).upper() not in ("L", "LEAGUE", "DORSET SENIOR LEAGUE"):
+            continue
+        home = clean(row.select_one(".home-team-col"))
+        away = clean(row.select_one(".road-team-col"))
+        if clean(row.select_one(".score-col")).upper() not in ("VS", "V", ""):
+            continue
+        if home and away and clean(date):
+            output.append({"fixtureDateTime": clean(date), "homeTeam": home, "awayTeam": away})
+    return output
+
+
+def fetch_fixtures():
+    output = {}
+    for number in range(1, MAX_PAGES + 1):
+        rows = parse_fixtures(fetch_page("fixtures", number))
+        if not rows:
+            break
+        new = 0
+        for row in rows:
+            key = (row["homeTeam"], row["awayTeam"])
+            if key not in output:
+                output[key] = row
+                new += 1
+        if not new:
+            break
+    return list(output.values())
 
 
 def fetch_official():
