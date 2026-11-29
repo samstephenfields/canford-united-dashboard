@@ -16,12 +16,13 @@
   return get('year')+'-'+get('month')+'-'+get('day');
  }
  const rankText=n=>n+F.ordinal(n).toLowerCase();
- function nextScheduledFixture(){
+ function upcomingScheduledFixtures(){
   const remaining=new Set(F.remainingFixtures(STATE.data).map(f=>f.id));
   return (STATE.data.scheduledFixtures||[])
    .filter(f=>f.date&&f.date>=ukDate()&&remaining.has(F.key(f.home,f.away)))
-   .sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||''))[0]||null;
+   .sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||''));
  }
+ function nextScheduledFixture(){return upcomingScheduledFixtures()[0]||null;}
  function teamRank(name){
   const rows=[...STATE.data.standings].sort((a,b)=>b.points-a.points||b.gd-a.gd||a.name.localeCompare(b.name));
   return rows.findIndex(r=>r.name===name)+1;
@@ -156,34 +157,39 @@
   renderScoutingMatchDetail();
   rail.scrollLeft=rail.scrollWidth;
  }
- function renderPreviousMeetingSquad(){
-  const target=$('previous-meeting-squad');
-  const next=nextScheduledFixture();
-  target.hidden=true;
-  target.innerHTML='';
-  if(!next)return;
+ function previousSquadMarkup(next){
   const team=STATE.data.team;
   const opponent=F.opponent(next,team);
   // Only the opposite home/away league meeting before this scheduled fixture.
   const previous=STATE.data.results.filter(r=>r.home===next.away&&r.away===next.home&&r.date<next.date)
    .sort((a,b)=>b.date.localeCompare(a.date))[0];
-  const heading='<h3>Previous meeting squad · '+esc(opponent)+'</h3>';
-  if(!previous)return;
-  target.hidden=false;
+  const heading='<p class="previous-squad-upcoming">Upcoming: '+esc(shortDate(next.date))+' · '+(next.home===team?'Home':'Away')+'</p>';
+  if(!previous)return '';
   const venue=previous.home===team?'Home':'Away';
   const result=selfResult(previous,team);
   const meta='<p class="previous-squad-meta">'+esc(shortDate(previous.date))+' · '+venue+' · Canford '+result.gf+'–'+result.ga+' '+esc(opponent)+'</p>';
   const records=SQUAD.data?.matchSquads;
   const record=Array.isArray(records)?records.find(r=>r.opponent===opponent&&r.date===previous.date&&r.venue===venue):null;
-  if(!record||!Array.isArray(record.players)||!record.players.length){target.innerHTML=heading+meta+'<p class="form-empty">Matchday squad unavailable for this meeting.</p>';return;}
+  if(!record||!Array.isArray(record.players)||!record.players.length){return heading+meta+'<p class="form-empty">Matchday squad unavailable for this meeting.</p>';}
   const roster=new Map(SQUAD.data.players.map(p=>[p.name,p]));
-  if(new Set(record.players).size!==record.players.length||record.players.some(n=>typeof n!=='string'||!roster.has(n))){target.innerHTML=heading+meta+'<p class="form-empty">Matchday squad could not be verified.</p>';return;}
+  if(new Set(record.players).size!==record.players.length||record.players.some(n=>typeof n!=='string'||!roster.has(n))){return heading+meta+'<p class="form-empty">Matchday squad could not be verified.</p>';}
   const groups=[['GK','Goalkeepers'],['DEF','Defenders'],['MID','Midfielders'],['ATT','Attackers']];
-  target.innerHTML=heading+meta+'<p class="previous-squad-count">'+record.players.length+' named in the matchday squad</p>'+
+  return heading+meta+'<p class="previous-squad-count">'+record.players.length+' named in the matchday squad</p>'+
    '<div class="previous-squad-groups">'+groups.map(([pos,label])=>{
     const names=record.players.filter(n=>roster.get(n).position===pos);
     return names.length?'<div class="previous-squad-group"><h4>'+label+'</h4><ul>'+names.map(n=>'<li>'+esc(n)+(roster.get(n).status==='Left'?' <span class="squad-left">Left</span>':'')+'</li>').join('')+'</ul></div>':'';
    }).join('')+'</div><p class="previous-squad-note">Includes unused players. Positions and Left status reflect current club records, not the starting lineup.</p>';
+ }
+ function renderPreviousMeetingSquad(){
+  const target=$('previous-meeting-squad');
+  const panels=upcomingScheduledFixtures().slice(0,2).map(next=>{
+   const markup=previousSquadMarkup(next);
+   if(!markup)return '';
+   const opponent=F.opponent(next,STATE.data.team);
+   return '<details class="previous-squad-fixture"><summary>'+esc(opponent)+' · '+esc(shortDate(next.date))+' ('+(next.home===STATE.data.team?'H':'A')+')</summary><div class="previous-squad-content">'+markup+'</div></details>';
+  }).filter(Boolean);
+  target.hidden=!panels.length;
+  target.innerHTML=panels.length?'<h3>Previous meeting squads</h3>'+panels.join(''):'';
  }
  function renderScoutingCard(){
   const name=STATE.scoutOpponent,data=STATE.data;
@@ -208,7 +214,7 @@
   const recentHead=headToHead[0];
   const prev=recentHead?selfResult(recentHead,data.team):null;
   const upcoming=nextScheduledFixture();
-  const sameReturn=upcoming&&recentHead&&recentHead.home===upcoming.away&&recentHead.away===upcoming.home&&recentHead.date<upcoming.date;
+  const sameReturn=recentHead&&upcomingScheduledFixtures().slice(0,2).some(f=>recentHead.home===f.away&&recentHead.away===f.home&&recentHead.date<f.date);
   const past=recentHead?esc(shortDate(recentHead.date))+' · '+esc(prev.gf+'–'+prev.ga)+' '+prev.type+
    ' for Canford ('+(recentHead.home===data.team?'home':'away')+')'
    :'No recorded meeting between the clubs this season.';
