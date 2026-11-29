@@ -534,3 +534,5 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .briefing-opposition-impact h4{font-size:14px;margin:0 0 8px;color:#20563e}
 .briefing-opposition-impact p{font-size:14px;line-height:1.45;margin:6px 0;color:#435b4b;overflow-wrap:anywhere}
 .briefing-opposition-impact p strong{color:#17643f;margin-right:5px}
+
+.scout-metric .scout-metric-rank,.form-stat .form-stat-rank{display:block;font-size:12px;font-weight:700;color:#436b52;margin-top:5px;line-height:1.4}
