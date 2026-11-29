@@ -319,5 +319,236 @@
       "goalInvolvements": 0
     }
   ],
-  "refreshSchedule": "Sunday 22:00 GMT (UTC)"
+  "refreshSchedule": "Sunday 22:00 GMT (UTC)",
+  "matchSquads": [
+    {
+      "date": "2026-09-05",
+      "opponent": "Poole Borough",
+      "venue": "Home",
+      "players": [
+        "Ethan Colebrook",
+        "Dom Leaver-Smith",
+        "Mike Davidson",
+        "Ryan Andrew",
+        "Tom Rosser",
+        "Ben Butterworth",
+        "Ben Lees",
+        "Jamie Winwood",
+        "Shane Ngwenya",
+        "Tom Marsh",
+        "Cam Corbin",
+        "Charlie Dibben",
+        "Dean Fields",
+        "Dom Woodward",
+        "Riccardo Bruno",
+        "Sam Fields"
+      ]
+    },
+    {
+      "date": "2026-09-12",
+      "opponent": "Stars FC",
+      "venue": "Away",
+      "players": [
+        "Ethan Colebrook",
+        "Dom Leaver-Smith",
+        "Mike Davidson",
+        "Ryan Andrew",
+        "Tom Alner",
+        "Tom Rosser",
+        "Ben Butterworth",
+        "Ben Lees",
+        "Jamie Winwood",
+        "Shane Ngwenya",
+        "Tom Marsh",
+        "Cam Corbin",
+        "Dean Fields",
+        "Dom Woodward",
+        "Jayden Foote",
+        "Sam Fields"
+      ]
+    },
+    {
+      "date": "2026-09-19",
+      "opponent": "Parley",
+      "venue": "Home",
+      "players": [
+        "Ethan Colebrook",
+        "Dom Leaver-Smith",
+        "Luke Baylis",
+        "Mike Davidson",
+        "Ryan Andrew",
+        "Tom Rosser",
+        "Ben Butterworth",
+        "Ben Wright",
+        "Shane Ngwenya",
+        "Tom Marsh",
+        "Charlie Dibben",
+        "Connor Wright",
+        "Dean Fields",
+        "Jayden Foote",
+        "Joff",
+        "Riccardo Bruno"
+      ]
+    },
+    {
+      "date": "2026-09-26",
+      "opponent": "Shaftesbury Reserves",
+      "venue": "Away",
+      "players": [
+        "Ethan Colebrook",
+        "Adam Wright",
+        "Mike Davidson",
+        "Ryan Andrew",
+        "Tom Rosser",
+        "Ben Wright",
+        "Jamie Winwood",
+        "Shane Ngwenya",
+        "Tom Marsh",
+        "Cam Corbin",
+        "Dean Fields",
+        "Dom Woodward",
+        "George Heap",
+        "Jayden Foote",
+        "Riccardo Bruno",
+        "Sam Fields"
+      ]
+    },
+    {
+      "date": "2026-10-03",
+      "opponent": "Bournemouth Sports Reserves",
+      "venue": "Home",
+      "players": [
+        "Ethan Colebrook",
+        "Jack Dunsmore",
+        "Jordan Payne",
+        "Mike Davidson",
+        "Ryan Andrew",
+        "Tom Alner",
+        "Ben Lees",
+        "Ben Wright",
+        "Tom Marsh",
+        "Cam Corbin",
+        "Dean Fields",
+        "Dom Woodward",
+        "George Heap",
+        "Jayden Foote",
+        "Riccardo Bruno",
+        "Sam Fields"
+      ]
+    },
+    {
+      "date": "2026-10-10",
+      "opponent": "Cobham Sports Reserves",
+      "venue": "Home",
+      "players": [
+        "Ethan Colebrook",
+        "Dom Leaver-Smith",
+        "Jack Dunsmore",
+        "Jordan Payne",
+        "Mike Davidson",
+        "Ryan Andrew",
+        "Tom Alner",
+        "Ben Lees",
+        "Ben Wright",
+        "Tom Marsh",
+        "Cam Corbin",
+        "Connor Wright",
+        "Dean Fields",
+        "Dom Woodward",
+        "Jayden Foote",
+        "Sam Fields"
+      ]
+    },
+    {
+      "date": "2026-10-17",
+      "opponent": "Westland Sports Reserves",
+      "venue": "Away",
+      "players": [
+        "Ethan Colebrook",
+        "Dom Leaver-Smith",
+        "Jordan Payne",
+        "Mike Davidson",
+        "Ryan Andrew",
+        "Tom Alner",
+        "Tom Rosser",
+        "Jamie Winwood",
+        "Cam Corbin",
+        "Connor Wright",
+        "Dean Fields",
+        "Dom Woodward",
+        "George Heap",
+        "Jayden Foote",
+        "Riccardo Bruno",
+        "Sam Fields"
+      ]
+    },
+    {
+      "date": "2026-11-07",
+      "opponent": "Westland Sports Reserves",
+      "venue": "Home",
+      "players": [
+        "Ethan Colebrook",
+        "Adam Wright",
+        "Dom Leaver-Smith",
+        "Jack Dunsmore",
+        "Mike Davidson",
+        "Tom Alner",
+        "Ben Butterworth",
+        "Jamie Winwood",
+        "Tom Marsh",
+        "Cam Corbin",
+        "Connor Wright",
+        "Dom Woodward",
+        "Jayden Foote",
+        "Riccardo Bruno",
+        "Sam Fields"
+      ]
+    },
+    {
+      "date": "2026-11-14",
+      "opponent": "Bournemouth Sports Reserves",
+      "venue": "Away",
+      "players": [
+        "Ethan Colebrook",
+        "Adam Wright",
+        "Dom Leaver-Smith",
+        "Rob Coley",
+        "Ryan Andrew",
+        "Tom Alner",
+        "Ben Butterworth",
+        "Ben Lees",
+        "Jamie Winwood",
+        "Tom Marsh",
+        "Cam Corbin",
+        "Connor Wright",
+        "Dean Fields",
+        "Dom Woodward",
+        "Jayden Foote",
+        "Sam Fields"
+      ]
+    },
+    {
+      "date": "2026-11-21",
+      "opponent": "Tisbury United",
+      "venue": "Home",
+      "players": [
+        "Adam Wright",
+        "Dom Leaver-Smith",
+        "Jack Dunsmore",
+        "Rob Coley",
+        "Ryan Andrew",
+        "Tom Alner",
+        "Ben Butterworth",
+        "Ben Lees",
+        "Tom Marsh",
+        "Cam Corbin",
+        "Connor Wright",
+        "Dean Fields",
+        "Dom Woodward",
+        "Jayden Foote",
+        "Sam Fields",
+        "Owen Whines"
+      ]
+    }
+  ]
 }
