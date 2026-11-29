@@ -251,6 +251,12 @@ def sync():
         f for f in previous["scheduledFixtures"]
         if (f["home"], f["away"]) not in finished
     ]
+    try:
+        from official_fulltime import fetch_fixtures
+        official_fixtures = fetch_fixtures()
+        next_data["scheduledFixtures"] = fixtures_from_api(official_fixtures, incoming, next_data)
+    except (HTTPError, URLError, TimeoutError, subprocess.TimeoutExpired, ValueError, KeyError, TypeError, OSError) as exc:
+        print("::warning::Official fixtures unavailable; retaining saved fixtures: " + str(exc))
     latest = max(r["date"] for r in incoming)
     next_data["dataAsOf"] = latest
     # Record every successful check, even if scores have not changed.

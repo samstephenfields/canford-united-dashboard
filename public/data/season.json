@@ -472,11 +472,18 @@
   ],
   "scheduledFixtures": [
     {
-      "date": "2026-11-28",
-      "time": "14:00",
-      "home": "Parley",
+      "date": "2026-12-12",
+      "time": "Time TBC",
+      "home": "Bournemouth Poppies Reserves",
       "away": "Canford United",
-      "venue": "West Parley Community Hub"
+      "venue": "Venue TBC"
+    },
+    {
+      "date": "2026-12-19",
+      "time": "Time TBC",
+      "home": "Canford United",
+      "away": "Stars FC",
+      "venue": "Venue TBC"
     }
   ],
   "lastCheckedAt": "2026-11-29T10:46:05Z",
