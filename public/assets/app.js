@@ -324,10 +324,10 @@
    {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
   text('squad-status','Club records · '+date+' snapshot · includes former squad members');
  }
- async function loadSquad(){
+ async function loadSquad(squadRequest){
   try{
-   const response=await fetch('data/squad.json?ts='+Date.now(),{cache:'no-store'});
-   if(!response.ok)throw new Error('Squad data unavailable');
+   const response=await squadRequest;
+   if(!response||!response.ok)throw new Error('Squad data unavailable');
    const json=await response.json();
    const metrics=['appearances','goals','assists','preAssists','goalInvolvements'];
    if(!Array.isArray(json.players)||json.season!==STATE.data.season||json.schemaVersion!==2)
@@ -378,13 +378,14 @@
  }
  async function init(){
   handleInputs();
+  const squadRequest=fetch('data/squad.json',{cache:'no-cache'}).catch(()=>null);
   try{
-   const response=await fetch('data/season.json?ts='+Date.now(),{cache:'no-store'});
+   const response=await fetch('data/season.json',{cache:'no-cache'});
    if(!response.ok)throw new Error('HTTP '+response.status);
    const data=await response.json();
    if(!data.standings||!data.standings.length||!data.results||!data.team)throw new Error('Incomplete data');
    STATE.data=data;
-   renderStats();renderScoutingSelector();renderBriefing();renderTable();await loadSquad();
+   renderStats();renderScoutingSelector();renderBriefing();renderTable();await loadSquad(squadRequest);
   }catch(err){
    text('data-status-text','Results unavailable');
    $('briefing-match').innerHTML='<div class="loading-state">Season data is temporarily unavailable. Please try again later.</div>';
