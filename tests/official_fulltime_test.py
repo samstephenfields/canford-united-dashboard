@@ -110,5 +110,15 @@ class OfficialSourceTests(unittest.TestCase):
                 official.fetch_official()
 
 
+    def test_parse_upcoming_league_fixtures_only(self):
+        def row(group, date, home, away):
+            return f'<div class="match"><div class="fg-col">{group}</div><div class="datetime-col">{date}</div><div class="home-team-col">{home}</div><div class="score-col">VS</div><div class="road-team-col">{away}</div></div>'
+        html = '<div id="fixtures-list">' + row("L", "12/12/26", "Bournemouth Poppies Reserves", "Canford United First") + row("L", "19/12/26", "Canford United First", "Stars Football Academy Stars FC") + row("CC", "05/12/26", "Canford United First", "Other") + '</div>'
+        rows = official.parse_fixtures(html)
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0]["fixtureDateTime"], "12/12/26")
+        self.assertEqual(rows[1]["homeTeam"], "Canford United First")
+        self.assertIn("/fixtures/1/25.html?", official.source_url("fixtures"))
+
 if __name__=='__main__':
     unittest.main()
