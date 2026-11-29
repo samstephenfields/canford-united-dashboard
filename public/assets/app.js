@@ -39,6 +39,13 @@
   rows.sort((a,b)=>b.points-a.points||b.gd-a.gd||a.name.localeCompare(b.name));
   return {position:rows.findIndex(r=>r.name===team)+1,points:us.points};
  }
+ function recentOpponentForm(opponent){
+  const results=opponentResults(opponent);
+  if(!results.length)return 'No recorded results';
+  // Do not present an apparent chronology if source dates have collapsed.
+  if(results.some((r,i)=>i>0&&r.date===results[i-1].date))return 'Match dates require verification';
+  return results.slice(-5).map(r=>selfResult(r,opponent).type).join(' · ')+' (oldest to newest)';
+ }
  function renderBriefing(){
   const next=nextScheduledFixture();
   if(!next){
@@ -56,7 +63,8 @@
    '<div class="briefing-opponent">'+esc(opponent)+'</div>'+
    '<div class="briefing-info">'+esc(when)+' · '+esc(next.time||'Kick-off TBC')+' · '+esc(venue)+'</div>'+
    '<div class="briefing-info">Opposition currently '+rankText(teamRank(opponent))+' in the league · '+
-   '<a href="#scouting" id="briefing-scout-link">View scouting details ↗</a></div>';
+   '<a href="#scouting" id="briefing-scout-link">View scouting details ↗</a></div>'+
+   '<div class="briefing-info">Recent opposition results: '+esc(recentOpponentForm(opponent))+'</div>';
   $('briefing-scenarios').innerHTML=[['win','Win'],['draw','Draw'],['loss','Loss']].map(([code,label])=>{
    const r=provisionalNextResult(next,code);
    if(!r)return '';
