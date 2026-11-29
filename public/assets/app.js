@@ -78,11 +78,14 @@
     '</span><strong class="case-rank">'+r.points+' pts</strong>'+
     '<span class="case-points">Provisional '+rankText(r.position)+'</span></div>';
   }).join('')+
-   '<div class="briefing-opposition-impact"><h4>What it means against '+esc(opponent)+'</h4>'+
-   ['win','draw'].map(code=>{
-    const r=provisionalNextResult(next,code);
-    return r?'<p><strong>'+ (code==='win'?'Win':'Draw')+'</strong> '+esc(oppositionImpact(r,opponent,code))+'</p>':'';
-   }).join('')+'</div>';
+   (()=>{
+    const win=provisionalNextResult(next,'win'),draw=provisionalNextResult(next,'draw');
+    if(!win||!draw)return '';
+    const first=oppositionImpact(win,opponent,'win').replace(/\.$/,'');
+    const pts=n=>Math.abs(n)+'-point';
+    const second=draw.gap>0?'maintains our '+pts(draw.gap)+' advantage':draw.gap<0?'leaves us '+Math.abs(draw.gap)+' '+(Math.abs(draw.gap)===1?'point':'points')+' behind':'keeps us level on points';
+    return '<div class="briefing-opposition-impact"><p>'+esc(first+', while a draw '+second+'.')+'</p></div>';
+   })();
  }
  function renderScoutingSelector(){
   const data=STATE.data;
@@ -202,7 +205,7 @@
  }
  function renderPreviousMeetingSquad(){
   const target=$('previous-meeting-squad');
-  const panels=upcomingScheduledFixtures().slice(0,2).map(next=>{
+  const panels=upcomingScheduledFixtures().slice(0,1).map(next=>{
    const markup=previousSquadMarkup(next);
    const opponent=F.opponent(next,STATE.data.team);
    if(!markup){
@@ -212,7 +215,7 @@
    return '<details class="previous-squad-fixture"><summary>'+esc(opponent)+' · '+esc(shortDate(next.date))+' ('+(next.home===STATE.data.team?'H':'A')+')</summary><div class="previous-squad-content">'+markup+'</div></details>';
   }).filter(Boolean);
   target.hidden=!panels.length;
-  target.innerHTML=panels.length?'<h3>Previous meeting squads</h3>'+panels.join(''):'';
+  target.innerHTML=panels.length?'<h3>Previous meeting squad</h3>'+panels.join(''):'';
  }
  function renderScoutingCard(){
   const name=STATE.scoutOpponent,data=STATE.data;
@@ -237,7 +240,7 @@
   const recentHead=headToHead[0];
   const prev=recentHead?selfResult(recentHead,data.team):null;
   const upcoming=nextScheduledFixture();
-  const sameReturn=recentHead&&upcomingScheduledFixtures().slice(0,2).some(f=>recentHead.home===f.away&&recentHead.away===f.home&&recentHead.date<f.date);
+  const sameReturn=recentHead&&upcomingScheduledFixtures().slice(0,1).some(f=>recentHead.home===f.away&&recentHead.away===f.home&&recentHead.date<f.date);
   const past=recentHead?esc(shortDate(recentHead.date))+' · '+esc(prev.gf+'–'+prev.ga)+' '+prev.type+
    ' for Canford ('+(recentHead.home===data.team?'home':'away')+')'
    :'No recorded meeting between the clubs this season.';
