@@ -61,3 +61,7 @@ The browser loads both public snapshots concurrently with HTTP cache revalidatio
 For a new season, archive the old public snapshots, verify the division URL, league membership and disciplinary deductions, set the new season and totalMatchesPerTeam in the new snapshot, reset verified date mappings, update squad snapshot and private connector ranges, and update the remaining season-specific labels, source IDs, parser year filters and tests. Do not automatically reuse the previous season’s results or player totals.
 
 If a deployment fails, the previously published Pages site normally remains available. Fix the cause and start a new workflow on main. Never force-push refreshed data over a concurrent update. A post-deployment rollback is a separate operation and is not automated here.
+
+## Previous meeting squad and asset optimization
+
+The matchweek briefing shows the previous matchday squad only when the next scheduled league fixture has a recorded opposite home/away meeting earlier in the same season. The opposition selector does not affect this panel. The deployed copy uses lossless PNG optimization (only smaller files are accepted) and SHA-256-derived asset query versions for CSS, JavaScript and PNGs. Source assets remain unchanged by the build. The legacy forecast.js filename is retained for compatibility but contains only active fixture/display utilities.

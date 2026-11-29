@@ -70,6 +70,11 @@ assert(!app.includes('function sharePredictions()'));
 assert(!app.includes('STATE.picks'));
 assert(!app.includes('F.forecast('),'On-screen computations must not use season-end forecasts');
 assert(app.includes('function provisionalNextResult('));
+assert(app.includes('function renderPreviousMeetingSquad('));
+assert(html.includes('id="previous-meeting-squad"'));
+assert(Array.isArray(squad.matchSquads));
+for(const record of squad.matchSquads){assert(record.players.length>0);assert.equal(new Set(record.players).size,record.players.length);assert(record.players.every(n=>squad.players.some(p=>p.name===n)));}
+
 assert(app.includes('function recentOpponentForm('));
 assert(app.includes('Match dates require verification'));
 assert(app.includes("fetch('data/squad.json',{cache:'no-cache'})"));
@@ -172,7 +177,7 @@ assert(cssMobile.includes('(orientation:landscape) and (max-height:600px)'),
  'Short landscape viewports must receive mobile-specific layout');
 assert(cssMobile.includes('.squad-scroll{width:100%;max-width:100%;touch-action:pan-x pan-y}'),
  'Statistics table must remain independently scrollable');
-assert(html.includes('styles.css?v=20261129-touch-first'),
+assert(html.includes('styles.css?v=20261129-previous-squad'),
  'Updated mobile CSS must bypass browser caches');
 assert(html.includes('class="mobile-section-nav"'));
 assert(html.includes('Swipe sideways for all league columns.'));
@@ -239,6 +244,12 @@ async function run(){
  const scout='Westland Sports Reserves';
  site.el('scout-opponent').listeners.change({target:{value:scout}});
  assert(site.el('scout-card').innerHTML.includes('Westland'));
+ const previousSquadMarkup=site.el('previous-meeting-squad').innerHTML;
+ const previousSquadHidden=site.el('previous-meeting-squad').hidden;
+ site.el('scout-opponent').listeners.change({target:{value:'Parley'}});
+ assert.equal(site.el('previous-meeting-squad').innerHTML,previousSquadMarkup);
+ assert.equal(site.el('previous-meeting-squad').hidden,previousSquadHidden);
+ site.el('scout-opponent').listeners.change({target:{value:scout}});
  const opponentMarkup=site.el('scout-opponent').innerHTML;
  const allOpponents=data.standings.filter(t=>t.name!==data.team).map(t=>t.name);
  const openOpponents=new Set(F.remainingFixtures(data).map(f=>f.opponent));
