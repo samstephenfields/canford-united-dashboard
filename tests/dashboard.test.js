@@ -250,6 +250,11 @@ async function run(){
  site.el('scout-opponent').listeners.change({target:{value:scout}});
  assert(site.el('scout-card').innerHTML.includes('Westland'));
  const previousSquadMarkup=site.el('previous-meeting-squad').innerHTML;
+ const todayUK=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+ const dateKey=['year','month','day'].map(k=>todayUK.find(p=>p.type===k).value).join('-');
+ const firstTwo=data.scheduledFixtures.filter(f=>f.date>=dateKey&&!data.results.some(r=>r.home===f.home&&r.away===f.away)).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,2);
+ for(const f of firstTwo){if(data.results.some(r=>r.home===f.away&&r.away===f.home&&r.date<f.date))assert(previousSquadMarkup.includes(F.opponent(f,data.team)));}
+
  const previousSquadHidden=site.el('previous-meeting-squad').hidden;
  site.el('scout-opponent').listeners.change({target:{value:'Parley'}});
  assert.equal(site.el('previous-meeting-squad').innerHTML,previousSquadMarkup);
