@@ -12,6 +12,7 @@ from pathlib import Path
 SHEET_ID = "14tPLDxEZp_r-ojyQxgc2rmB5oNCXMkUhSRE1r_WGJcg"
 DATA = Path(__file__).resolve().parent.parent / "public/data/season.json"
 TEAM = "Canford United"
+OPPONENT_ALIASES = {"Tisbury United FC": "Tisbury United"}
 
 
 def load_matches():
@@ -30,7 +31,10 @@ def load_matches():
         timeout=30,
     )
     response.raise_for_status()
-    rows = response.json().get("values", [])
+    return parse_matches(response.json().get("values", []))
+
+
+def parse_matches(rows):
     matches = []
     for row in rows:
         row = row + [""] * (7 - len(row))
@@ -44,6 +48,7 @@ def load_matches():
             raise ValueError("Unexpected season date: " + date)
         if not (gf.isdigit() and ga.isdigit()):
             raise ValueError("Missing score for played match " + match_id)
+        opponent = OPPONENT_ALIASES.get(opponent, opponent)
         matches.append({
             "date": date,
             "home": TEAM if venue == "Home" else opponent,
@@ -98,9 +103,11 @@ def main():
         previous = old.get(pair)
         if previous == match:
             continue
-        if previous:
-            apply_result_delta(table, previous, -1)
-        apply_result_delta(table, match, 1)
+        # Date-only changes must not modify the standings.
+        if previous is None or (previous["homeScore"], previous["awayScore"]) != (match["homeScore"], match["awayScore"]):
+            if previous:
+                apply_result_delta(table, previous, -1)
+            apply_result_delta(table, match, 1)
         old[pair] = match
         changed += 1
     if not changed:
