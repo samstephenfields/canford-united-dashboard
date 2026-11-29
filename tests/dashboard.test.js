@@ -214,7 +214,7 @@ function dashboard(){
  const document={getElementById:el,querySelectorAll(){return []},execCommand(){return false}};
  const window={CanfordForecast:F,location:{href:canonical,hash:''}};
  const fetch=async url=>({ok:true,json:async()=>url.includes('squad.json')?squad:data});
- const injected=app.replace(/\n init\(\);/, '\n window.__canfordTest={provisionalNextResult};\n init();');
+ const injected=app.replace(/\n init\(\);/, '\n window.__canfordTest={provisionalNextResult,oppositionImpact};\n init();');
  assert(injected.includes('window.__canfordTest'));
  vm.runInNewContext(injected,{document,window,fetch,Date,Intl,URL,console:{
   error(error){errors.push(String(error));},log(){}
@@ -253,7 +253,11 @@ async function run(){
  const todayUK=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
  const dateKey=['year','month','day'].map(k=>todayUK.find(p=>p.type===k).value).join('-');
  const firstTwo=data.scheduledFixtures.filter(f=>f.date>=dateKey&&!data.results.some(r=>r.home===f.home&&r.away===f.away)).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,2);
- for(const f of firstTwo){if(data.results.some(r=>r.home===f.away&&r.away===f.home&&r.date<f.date))assert(previousSquadMarkup.includes(F.opponent(f,data.team)));}
+ for(const f of firstTwo){
+  assert(previousSquadMarkup.includes(F.opponent(f,data.team)));
+  if(!data.results.some(r=>r.home===f.away&&r.away===f.home&&r.date<f.date))assert(previousSquadMarkup.includes('N/A'));
+ }
+ assert.equal(site.el('previous-meeting-squad').hidden,firstTwo.length===0);
 
  const previousSquadHidden=site.el('previous-meeting-squad').hidden;
  site.el('scout-opponent').listeners.change({target:{value:'Parley'}});
@@ -308,6 +312,17 @@ async function run(){
   assert.equal(win.points,current+3);
   assert.equal(draw.points,current+1);
   assert.equal(loss.points,current);
+  const opp=F.opponent(fixture,data.team),oppPoints=data.standings.find(r=>r.name===opp).points;
+  assert.equal(win.opponentPoints,oppPoints);
+  assert.equal(draw.opponentPoints,oppPoints+1);
+  assert.equal(loss.opponentPoints,oppPoints+3);
+  assert.equal(win.gap,current-oppPoints+3);
+  assert.equal(draw.gap,current-oppPoints);
+  const impact=site.window.__canfordTest.oppositionImpact;
+  assert.match(impact({beforeGap:0,gap:3},'Stars FC','win'),/above Stars FC, 3 points clear/);
+  assert.match(impact({beforeGap:-1,gap:-1},'Stars FC','draw'),/gap to Stars FC at 1 point/);
+  assert.match(impact({beforeGap:-3,gap:0,goalDifferenceGap:1},'Stars FC','win'),/level on points.*ahead on goal difference/);
+  assert.match(impact({beforeGap:15,gap:18},'Poppies','win'),/15 points to 18 points/);
   for(const item of [win,draw,loss])
    assert(item.position>=1 && item.position<=data.standings.length);
  }

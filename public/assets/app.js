@@ -32,13 +32,28 @@
   const rows=STATE.data.standings.map(row=>({...row}));
   const us=rows.find(row=>row.name===team),them=rows.find(row=>row.name===opponent);
   if(!us||!them)return null;
+  const beforeGap=us.points-them.points;
   const difference=code==='win'?1:code==='loss'?-1:0;
   us.points+=code==='win'?3:code==='draw'?1:0;
   them.points+=code==='loss'?3:code==='draw'?1:0;
   us.gd+=difference;
   them.gd-=difference;
   rows.sort((a,b)=>b.points-a.points||b.gd-a.gd||a.name.localeCompare(b.name));
-  return {position:rows.findIndex(r=>r.name===team)+1,points:us.points};
+  const position=rows.findIndex(r=>r.name===team)+1,opponentPosition=rows.findIndex(r=>r.name===opponent)+1;
+  return {position,points:us.points,opponentPosition,opponentPoints:them.points,beforeGap,gap:us.points-them.points,goalDifferenceGap:us.gd-them.gd};
+ }
+ function oppositionImpact(r,opponent,code){
+  const gap=r.gap,before=r.beforeGap;
+  const pts=n=>Math.abs(n)+' '+(Math.abs(n)===1?'point':'points');
+  const verb=code==='win'?'A win':'A draw';
+  if(gap===0){
+   const tie=r.goalDifferenceGap===0?'level on goal difference too':(r.goalDifferenceGap>0?'ahead on goal difference':'behind on goal difference');
+   return verb+(before<0?' takes us level on points with ':before>0?' leaves us level on points with ':' keeps us level on points with ')+opponent+' ('+tie+').';
+  }
+  if(code==='win'&&before<=0&&gap>0)return 'A win takes us above '+opponent+', '+pts(gap)+' clear.';
+  if(gap>0)return code==='win'?'A win extends our lead over '+opponent+' from '+pts(before)+' to '+pts(gap)+'.':'A draw keeps us '+pts(gap)+' ahead of '+opponent+'.';
+  if(code==='win')return 'A win cuts the gap to '+opponent+' from '+pts(before)+' to '+pts(gap)+'.';
+  return 'A draw keeps the gap to '+opponent+' at '+pts(gap)+'.';
  }
  function renderBriefing(){
   const next=nextScheduledFixture();
@@ -62,7 +77,12 @@
    return '<div class="briefing-case case-'+code+'"><span class="case-label">'+label.toUpperCase()+
     '</span><strong class="case-rank">'+r.points+' pts</strong>'+
     '<span class="case-points">Provisional '+rankText(r.position)+'</span></div>';
-  }).join('');
+  }).join('')+
+   '<div class="briefing-opposition-impact"><h4>What it means against '+esc(opponent)+'</h4>'+
+   ['win','draw'].map(code=>{
+    const r=provisionalNextResult(next,code);
+    return r?'<p><strong>'+ (code==='win'?'Win':'Draw')+'</strong> '+esc(oppositionImpact(r,opponent,code))+'</p>':'';
+   }).join('')+'</div>';
  }
  function renderScoutingSelector(){
   const data=STATE.data;
@@ -184,8 +204,11 @@
   const target=$('previous-meeting-squad');
   const panels=upcomingScheduledFixtures().slice(0,2).map(next=>{
    const markup=previousSquadMarkup(next);
-   if(!markup)return '';
    const opponent=F.opponent(next,STATE.data.team);
+   if(!markup){
+    const hasMeeting=STATE.data.results.some(r=>r.date<next.date&&((r.home===STATE.data.team&&r.away===opponent)||(r.away===STATE.data.team&&r.home===opponent)));
+    return '<div class="previous-squad-na"><strong>'+esc(opponent)+' · '+esc(shortDate(next.date))+' ('+(next.home===STATE.data.team?'H':'A')+')</strong><p>N/A · '+(hasMeeting?'No verified reverse fixture recorded':'No previous meeting this season')+'</p></div>';
+   }
    return '<details class="previous-squad-fixture"><summary>'+esc(opponent)+' · '+esc(shortDate(next.date))+' ('+(next.home===STATE.data.team?'H':'A')+')</summary><div class="previous-squad-content">'+markup+'</div></details>';
   }).filter(Boolean);
   target.hidden=!panels.length;
