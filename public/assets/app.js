@@ -165,13 +165,17 @@
  function renderPreviousMeetingSquad(){
   const target=$('previous-meeting-squad');
   const next=nextScheduledFixture();
-  const opponent=STATE.scoutOpponent||(next?F.opponent(next,STATE.data.team):null);
-  if(!opponent){target.innerHTML='<p class="form-empty">Select an opponent to see the previous squad.</p>';return;}
+  target.hidden=true;
+  target.innerHTML='';
+  if(!next)return;
   const team=STATE.data.team;
-  const previous=STATE.data.results.filter(r=>(r.home===team&&r.away===opponent)||(r.away===team&&r.home===opponent))
+  const opponent=F.opponent(next,team);
+  // Only the opposite home/away league meeting before this scheduled fixture.
+  const previous=STATE.data.results.filter(r=>r.home===next.away&&r.away===next.home&&r.date<next.date)
    .sort((a,b)=>b.date.localeCompare(a.date))[0];
   const heading='<h3>Previous meeting squad · '+esc(opponent)+'</h3>';
-  if(!previous){target.innerHTML=heading+'<p class="form-empty">No previous league meeting recorded this season.</p>';return;}
+  if(!previous)return;
+  target.hidden=false;
   const venue=previous.home===team?'Home':'Away';
   const result=selfResult(previous,team);
   const meta='<p class="previous-squad-meta">'+esc(shortDate(previous.date))+' · '+venue+' · Canford '+result.gf+'–'+result.ga+' '+esc(opponent)+'</p>';
@@ -188,7 +192,6 @@
    }).join('')+'</div><p class="previous-squad-note">Includes unused players. Positions and Left status reflect current club records, not the starting lineup.</p>';
  }
  function renderScoutingCard(){
-  renderPreviousMeetingSquad();
   const name=STATE.scoutOpponent,data=STATE.data;
   const card=$('scout-card');
   if(!name){
