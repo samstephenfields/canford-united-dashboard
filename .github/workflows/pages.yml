@@ -6,6 +6,15 @@ on:
   schedule:
     - cron: '30 22 * * 0'
       timezone: 'Europe/London'
+  push:
+    branches: [main]
+    paths:
+      - 'public/data/**'
+      - 'public/assets/**'
+      - 'public/index.html'
+      - 'scripts/**'
+      - 'tests/**'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 permissions:
@@ -25,6 +34,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - name: Extract initial website source
         run: |
           if [ ! -f public/index.html ]; then
@@ -39,10 +50,6 @@ jobs:
         run: python scripts/build_social_preview.py
       - name: Verify live NonLeagueMatters data and refresh league snapshot
         run: python scripts/sync.py
-      - name: Update club results from private Matches sheet
-        env:
-          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
-        run: python scripts/sync_club_matches.py
       - name: Run dashboard tests
         run: |
           node tests/forecast.test.js

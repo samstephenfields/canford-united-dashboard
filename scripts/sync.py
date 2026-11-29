@@ -187,6 +187,31 @@ def preserve_club_dates(results, verified_dates):
     return sorted(corrected, key=lambda r: (r["date"], r["home"], r["away"]))
 
 
+def refresh_fixtures():
+    # Fixture access is independent of results validation, so an incomplete
+    # results response cannot stop the upcoming fixture update.
+    from nonleague_matters import fetch_fixtures
+    data = json.loads(DATA_PATH.read_text(encoding="utf-8"))
+    try:
+        incoming = fetch_fixtures()
+        data["scheduledFixtures"] = fixtures_from_api(incoming, data["results"], data)
+        today = dt.datetime.now(dt.timezone.utc).date().isoformat()
+        data["scheduledFixtures"] = [f for f in data["scheduledFixtures"] if f["date"] >= today]
+        data["fixtureCheckStatus"] = "ok"
+        data["fixturesCheckedAt"] = dt.datetime.now(dt.timezone.utc).isoformat()
+        tmp = DATA_PATH.with_suffix(".tmp")
+        tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        tmp.replace(DATA_PATH)
+        print("Upcoming fixtures refreshed from NonLeagueMatters")
+    except (HTTPError, URLError, TimeoutError, subprocess.TimeoutExpired, ValueError, KeyError, TypeError, OSError) as exc:
+        data["fixtureCheckStatus"] = "failed"
+        data["fixturesCheckedAt"] = dt.datetime.now(dt.timezone.utc).isoformat()
+        tmp = DATA_PATH.with_suffix(".tmp")
+        tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        tmp.replace(DATA_PATH)
+        print("::warning::NonLeagueMatters fixtures unavailable; retaining saved fixtures: " + str(exc))
+
+
 def sync():
     previous=json.loads(DATA_PATH.read_text(encoding='utf-8'))
     # NonLeagueMatters is the primary league-wide results source. It includes
@@ -203,8 +228,13 @@ def sync():
         raise ValueError("NonLeagueMatters returned fewer results than saved")
     if any(r["home"] not in expected or r["away"] not in expected for r in incoming):
         raise ValueError("Unexpected club in NonLeagueMatters results")
-    if any(r["date"] < "2026-07-01" or r["date"] > "2027-07-01" for r in incoming):
+    if len(incoming) != len(fresh):
+        raise ValueError("Duplicate league fixture")
+    if any(r["date"] < "2026-07-01" or r["date"] > dt.date.today().isoformat() for r in incoming):
         raise ValueError("Result outside current season")
+    # Reject implausible date collapse rather than corrupt opposition form.
+    if len(incoming) > 10 and (len({r["date"] for r in incoming}) < 3 or any(sum(1 for r in incoming if r["date"] == day) > len(expected)//2 for day in {r["date"] for r in incoming})):
+        raise ValueError("Suspicious result dates: too few distinct matchdays")
     # Never silently replace a previously verified score.
     for pair, old in old_results.items():
         if (fresh[pair]["homeScore"], fresh[pair]["awayScore"]) != (old["homeScore"], old["awayScore"]):
@@ -251,12 +281,6 @@ def sync():
         f for f in previous["scheduledFixtures"]
         if (f["home"], f["away"]) not in finished
     ]
-    try:
-        from official_fulltime import fetch_fixtures
-        official_fixtures = fetch_fixtures()
-        next_data["scheduledFixtures"] = fixtures_from_api(official_fixtures, incoming, next_data)
-    except (HTTPError, URLError, TimeoutError, subprocess.TimeoutExpired, ValueError, KeyError, TypeError, OSError) as exc:
-        print("::warning::Official fixtures unavailable; retaining saved fixtures: " + str(exc))
     latest = max(r["date"] for r in incoming)
     next_data["dataAsOf"] = latest
     # Record every successful check, even if scores have not changed.
@@ -296,3 +320,4 @@ if __name__=='__main__':
         print('::warning::NonLeagueMatters league data refresh failed; website is displaying last verified results.')
         if '--strict' in sys.argv:
             sys.exit(1)
+    refresh_fixtures()

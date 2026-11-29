@@ -230,7 +230,7 @@
   const checkedOk=data.lastCheckStatus==='ok';
   const verifiedDate=shortDate(data.dataAsOf);
   const checkStatus=data.lastCheckStatus==='failed'?' · Auto-refresh unavailable':'';
-  text('data-status-text','Results to '+verifiedDate+checkStatus);
+  text('data-status-text','Results to '+verifiedDate+checkStatus+(data.fixtureCheckStatus==='failed'?' · Fixtures refresh unavailable':'')+(data.clubMatchesCheckedAt?' · Club results checked '+shortDate(data.clubMatchesCheckedAt.slice(0,10)):''));
   $('data-light').classList.toggle('online',checkedOk);
  }
 

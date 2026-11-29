@@ -46,17 +46,19 @@ def extract(html):
     current_date = None
     section = None
     for node in soup.find_all(["h2", "h3", "h4", "tr", "p", "div"]):
+        if node.name != "tr" and node.find(["tr", "h2", "h3", "h4"]):
+            continue
+        line = " ".join(node.stripped_strings)
+        heading = re.fullmatch(r"(Results|Fixtures)\s*[-–]\s*\w+\s+202[67]", line, re.I)
+        if heading:
+            section = heading.group(1).lower()
+            current_date = None
+            continue
+        date_match = DATE_RE.fullmatch(line)
+        if date_match:
+            current_date = dt.datetime.strptime(" ".join(date_match.groups()), "%d %B %Y").date().isoformat()
+            continue
         if node.name != "tr":
-            if node.find(["tr", "h2", "h3", "h4"]):
-                continue
-            line = " ".join(node.stripped_strings)
-            if re.search(r"Results\s*[-–]\s*\w+\s+2026|Results\s*[-–]\s*\w+\s+2027", line, re.I):
-                section = "results"
-            elif re.search(r"Fixtures\s*[-–]\s*\w+\s+2026|Fixtures\s*[-–]\s*\w+\s+2027", line, re.I):
-                section = "fixtures"
-            date_match = DATE_RE.search(line)
-            if date_match and len(line) < 100:
-                current_date = dt.datetime.strptime(" ".join(date_match.groups()), "%d %B %Y").date().isoformat()
             continue
         cells = [" ".join(td.stripped_strings) for td in node.find_all(["td", "th"], recursive=False)]
         if len(cells) < 5:
@@ -88,6 +90,55 @@ def extract(html):
             raise ValueError("Conflicting duplicate result: " + str(key))
         unique[key] = match
     return sorted(unique.values(), key=lambda r: (r["date"], r["home"], r["away"]))
+
+
+def extract_fixtures(html):
+    """Read dated league fixture rows, including date headings rendered as table rows."""
+    soup = BeautifulSoup(html, "html.parser")
+    title = soup.get_text(" ", strip=True).lower()
+    if "dorset" not in title or "senior" not in title:
+        raise ValueError("Unexpected NonLeagueMatters division")
+    section = None
+    current_date = None
+    output = {}
+    for node in soup.find_all(["h2", "h3", "h4", "tr", "p", "div"]):
+        if node.name != "tr" and node.find(["tr", "h2", "h3", "h4"]):
+            continue
+        line = " ".join(node.stripped_strings)
+        heading = re.fullmatch(r"(Results|Fixtures)\s*[-–]\s*\w+\s+202[67]", line, re.I)
+        if heading:
+            section = heading.group(1).lower()
+            current_date = None
+            continue
+        date_match = DATE_RE.fullmatch(line)
+        if date_match:
+            current_date = dt.datetime.strptime(" ".join(date_match.groups()), "%d %B %Y").date().isoformat()
+            continue
+        if node.name != "tr" or section != "fixtures" or not current_date:
+            continue
+        cells = [" ".join(td.stripped_strings) for td in node.find_all(["td", "th"], recursive=False)]
+        if not cells or cells[0].upper() != "DORS":
+            continue
+        # Fixture icon cells may contain no text or the letter V.
+        values = [v for v in cells[1:] if v and v.lower() not in ("v", "vs")]
+        if len(values) != 3 or not re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", values[-1]):
+            continue
+        home, away = canonical(values[0]), canonical(values[1])
+        if home == away:
+            raise ValueError("Invalid fixture pairing")
+        row = {"fixtureDateTime": current_date + "T" + values[-1] + ":00",
+               "homeTeam": home, "awayTeam": away}
+        key = (home, away)
+        if key in output and output[key] != row:
+            raise ValueError("Conflicting fixture dates: " + str(key))
+        output[key] = row
+    if not output:
+        raise ValueError("No dated NonLeagueMatters fixtures parsed")
+    return sorted(output.values(), key=lambda r: r["fixtureDateTime"])
+
+
+def fetch_fixtures():
+    return extract_fixtures(fetch_html())
 
 
 def fetch_nonleague():

@@ -26,7 +26,7 @@ There is **no target-finish calculator**, season-long score predictor or shareab
 
 ## Sunday squad-statistics refresh
 
-A scheduled private connector task checks the Google Sheet every **Sunday at 22:00 GMT (UTC)**, starting **15 November 2026**. It reads the seven columns of **Season Totals** and the Squad status, validates all rows, and, **only if the player records change**, commits a refreshed `public/data/squad.json` to the GitHub repository. A push triggers the existing GitHub Pages workflow, which runs tests and deploys the public website.
+A scheduled private connector task checks the Google Sheet every **Sunday at 22:00 GMT (UTC)**, starting **15 November 2026**. It reads the seven columns of **Season Totals** and the Squad status, validates all rows, and, **only if the player records change**, commits a refreshed `public/data/squad.json` to the GitHub repository. Verified data changes on main trigger the Pages workflow, which runs tests and deploys. The Sunday 22:30 Europe/London schedule remains a fallback. The connected task also reconciles the private Matches tab, keeping club results authoritative without requiring a GitHub Google service account. NonLeagueMatters supplies public league results and fixtures; failed checks retain the last saved snapshot. FA Full-Time links are informational only.
 
 This is server-side publishing, not a browser request to a private spreadsheet. It keeps the underlying Sheet private. The schedule and deployment depend on connected Google Drive/GitHub permissions, and GitHub Actions may start later than their requested times. If a source read or validation fails, the last valid snapshot remains visible until the issue is resolved. The page displays the snapshot date.
 
