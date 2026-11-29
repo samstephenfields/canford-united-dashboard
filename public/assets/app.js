@@ -217,6 +217,20 @@
   target.hidden=!panels.length;
   target.innerHTML=panels.length?'<h3>Previous meeting squad</h3>'+panels.join(''):'';
  }
+ function scoutingMetricRank(rows,row,metric){
+  const rate=metric!=='points';
+  const field=metric==='ppg'?'points':metric;
+  const valid=r=>Number.isFinite(r[field])&&(!rate||(Number.isFinite(r.played)&&r.played>0));
+  const eligible=rows.filter(valid);
+  if(!valid(row))return {value:null,rank:null,total:eligible.length,tied:false};
+  const value=r=>rate?r[field]/r.played:r[field];
+  const compare=r=>rate?r[field]*row.played-row[field]*r.played:r[field]-row[field];
+  const better=r=>metric==='ga'?compare(r)<0:compare(r)>0;
+  return {value:value(row),rank:1+eligible.filter(better).length,total:eligible.length,tied:eligible.filter(r=>compare(r)===0).length>1};
+ }
+ function metricRankLabel(m){
+  return m.rank===null?'Rank unavailable':(m.tied?'Joint ':'')+rankText(m.rank)+' of '+m.total;
+ }
  function renderScoutingCard(){
   const name=STATE.scoutOpponent,data=STATE.data;
   const card=$('scout-card');
@@ -234,7 +248,7 @@
    card.innerHTML='<p class="form-empty">No verified standings for this opponent.</p>';
    return;
   }
-  const rank=teamRank(name),ppg=(row.points/Math.max(1,row.played)).toFixed(2);
+  const rank=teamRank(name);
   const headToHead=data.results.filter(r=>[r.home,r.away].includes(data.team)&&[r.home,r.away].includes(name))
    .sort((a,b)=>b.date.localeCompare(a.date));
   const recentHead=headToHead[0];
@@ -244,7 +258,6 @@
   const past=recentHead?esc(shortDate(recentHead.date))+' · '+esc(prev.gf+'–'+prev.ga)+' '+prev.type+
    ' for Canford ('+(recentHead.home===data.team?'home':'away')+')'
    :'No recorded meeting between the clubs this season.';
-  const gf=Number.isFinite(row.gf)?row.gf:'—',ga=Number.isFinite(row.ga)?row.ga:'—';
   const fixtures=F.remainingFixtures(data).filter(f=>f.opponent===name);
   const nextFixture=fixtures.find(f=>f.date);
   const nextText=!fixtures.length?'League fixtures completed':nextFixture?
@@ -254,8 +267,11 @@
     '<div class="scout-card-meta">'+(upcoming&&F.opponent(upcoming,data.team)===name?'':(fixtures.length?'Next meeting: ':'')+esc(nextText))+'</div></div>'+
     '<div class="scout-position"><strong>'+rankText(rank)+'</strong><span>Current place</span></div></div>'+
     '<div class="scout-metrics">'+
-    [['Points',row.points],['Points / game',ppg],['Goals scored',gf],['Goals conceded',ga]].map(([label,value])=>
-     '<div class="scout-metric"><span>'+label+'</span><strong>'+value+'</strong></div>').join('')+
+    [['Points','points'],['Points / game','ppg'],['Goals scored / game','gf'],['Goals conceded / game','ga']].map(([label,metric])=>{
+     const m=scoutingMetricRank(data.standings,row,metric);
+     const value=m.value===null?'—':metric==='points'?String(m.value):m.value.toFixed(2);
+     return '<div class="scout-metric"><span>'+label+'</span><strong>'+value+'</strong><span class="scout-metric-rank">'+esc(metricRankLabel(m))+'</span></div>';
+    }).join('')+
     '</div>'+(sameReturn?'':'<div class="scout-insights scout-insights-single"><div class="scout-insight"><strong>PREVIOUS CANFORD MEETING</strong><p>'+past+'</p></div></div>');
   renderScoutingTimeline();
  }
@@ -279,8 +295,11 @@
   $('season-progress').style.width=(100*cur.played/data.totalMatchesPerTeam)+'%';
   const next=nextScheduledFixture();
   text('hero-next-fixture',next?shortDate(next.date)+' · '+F.opponent(next,data.team)+' ('+(next.home===data.team?'Home':'Away')+')':'Check the fixture list for confirmed dates');
-  text('stats-ppg',((cur.won*3+cur.drawn)/cur.played).toFixed(2));
-  text('stats-gf',cur.gf!=null?(cur.gf/cur.played).toFixed(2):'—');text('stats-ga',cur.ga!=null?(cur.ga/cur.played).toFixed(2):'—');
+  for(const metric of ['ppg','gf','ga']){
+   const m=scoutingMetricRank(data.standings,cur,metric);
+   text('stats-'+metric,m.value===null?'—':m.value.toFixed(2));
+   text('stats-'+metric+'-rank',metricRankLabel(m));
+  }
   renderSeasonForm();
   const checkedOk=data.lastCheckStatus==='ok';
   const verifiedDate=shortDate(data.dataAsOf);
