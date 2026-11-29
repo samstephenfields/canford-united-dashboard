@@ -54,7 +54,8 @@ assert(html.includes('Next match &amp; opposition'));
 assert.equal((html.match(/<section\b/g)||[]).length,5,'There should be one matchweek section, plus other sections');
 assert(html.indexOf('id="briefing"')>html.indexOf('id="scouting"'));
 assert(html.indexOf('id="scouting-details"')>html.indexOf('id="briefing"'));
-assert(html.includes('This is not a season-end prediction.'));
+assert(!html.includes('class="decision-note"'));
+assert(html.includes('Provisional positions use illustrative'));
 assert(html.includes('Recorded league standings'));
 const order=['01 / MATCHWEEK BRIEFING','02 / LEAGUE TABLE',
  '03 / SEASON FORM','04 / CANFORD SQUAD'];
@@ -214,7 +215,7 @@ function dashboard(){
  const document={getElementById:el,querySelectorAll(){return []},execCommand(){return false}};
  const window={CanfordForecast:F,location:{href:canonical,hash:''}};
  const fetch=async url=>({ok:true,json:async()=>url.includes('squad.json')?squad:data});
- const injected=app.replace(/\n init\(\);/, '\n window.__canfordTest={provisionalNextResult,oppositionImpact};\n init();');
+ const injected=app.replace(/\n init\(\);/, '\n window.__canfordTest={provisionalNextResult,oppositionImpact,scoutingMetricRank};\n init();');
  assert(injected.includes('window.__canfordTest'));
  vm.runInNewContext(injected,{document,window,fetch,Date,Intl,URL,console:{
   error(error){errors.push(String(error));},log(){}
@@ -239,6 +240,18 @@ async function run(){
  assert.match(site.el('squad-subtitle').textContent,/club-recorded league statistics/);
  assert(site.el('form-badges').innerHTML.length>30);
  assert(site.el('scout-card').innerHTML.length>30);
+ assert.equal((site.el('scout-card').innerHTML.match(/scout-metric-rank/g)||[]).length,4);
+ const metricRank=site.window.__canfordTest.scoutingMetricRank;
+ const sample=[{points:4,gf:4,ga:2,played:2},{points:8,gf:8,ga:4,played:4},{points:9,gf:3,ga:6,played:3},{points:0,gf:0,ga:0,played:0}];
+ assert.equal(metricRank(sample,sample[0],'gf').rank,1);
+ assert.equal(metricRank(sample,sample[0],'gf').tied,true);
+ assert.equal(metricRank(sample,sample[0],'ga').rank,1);
+ assert.equal(metricRank(sample,sample[2],'ga').rank,3);
+ assert.equal(metricRank(sample,sample[0],'ppg').rank,2);
+ assert.equal(metricRank(sample,sample[0],'ppg').total,3);
+ assert.equal(metricRank(sample,sample[3],'ppg').rank,null);
+ assert.equal(metricRank(sample,sample[0],'points').rank,3);
+ for(const metric of ['ppg','gf','ga'])assert.match(site.el('stats-'+metric+'-rank').textContent,/of \d+/);
  assert(site.el('briefing-match').innerHTML.length>30);
  assert(site.el('briefing-scenarios').innerHTML.length===0 ||
         (site.el('briefing-scenarios').innerHTML.match(/briefing-case/g)||[]).length===3);
