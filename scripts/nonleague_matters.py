@@ -8,6 +8,7 @@ incorrect league standings.
 import datetime as dt
 import re
 import subprocess
+from functools import lru_cache
 
 from bs4 import BeautifulSoup
 
@@ -24,6 +25,7 @@ def canonical(name):
     return NAMES.get(" ".join(name.split()), " ".join(name.split()))
 
 
+@lru_cache(maxsize=1)
 def fetch_html():
     process = subprocess.run(
         ["curl", "--fail", "--silent", "--show-error", "--location",
