@@ -46,17 +46,19 @@ def extract(html):
     current_date = None
     section = None
     for node in soup.find_all(["h2", "h3", "h4", "tr", "p", "div"]):
+        if node.name != "tr" and node.find(["tr", "h2", "h3", "h4"]):
+            continue
+        line = " ".join(node.stripped_strings)
+        heading = re.fullmatch(r"(Results|Fixtures)\s*[-–]\s*\w+\s+202[67]", line, re.I)
+        if heading:
+            section = heading.group(1).lower()
+            current_date = None
+            continue
+        date_match = DATE_RE.fullmatch(line)
+        if date_match:
+            current_date = dt.datetime.strptime(" ".join(date_match.groups()), "%d %B %Y").date().isoformat()
+            continue
         if node.name != "tr":
-            if node.find(["tr", "h2", "h3", "h4"]):
-                continue
-            line = " ".join(node.stripped_strings)
-            if re.search(r"Results\s*[-–]\s*\w+\s+2026|Results\s*[-–]\s*\w+\s+2027", line, re.I):
-                section = "results"
-            elif re.search(r"Fixtures\s*[-–]\s*\w+\s+2026|Fixtures\s*[-–]\s*\w+\s+2027", line, re.I):
-                section = "fixtures"
-            date_match = DATE_RE.search(line)
-            if date_match and len(line) < 100:
-                current_date = dt.datetime.strptime(" ".join(date_match.groups()), "%d %B %Y").date().isoformat()
             continue
         cells = [" ".join(td.stripped_strings) for td in node.find_all(["td", "th"], recursive=False)]
         if len(cells) < 5:
