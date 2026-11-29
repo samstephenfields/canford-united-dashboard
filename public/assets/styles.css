@@ -550,3 +550,17 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  html{scroll-behavior:auto}
  *,*::before,*::after{transition-duration:0.01ms!important;animation-duration:0.01ms!important}
 }
+
+/* Previous meeting squad: responsive, no horizontal scrolling. */
+.previous-squad-card{margin:0 0 16px;padding:20px;background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow)}
+.previous-squad-card h3{margin:0 0 6px;color:#193b29;font-size:20px;line-height:1.3;overflow-wrap:anywhere}
+.previous-squad-meta,.previous-squad-note{margin:0;color:#526d5c;font-size:13px;line-height:1.5}
+.previous-squad-count{margin:12px 0;font-weight:750;color:#20563e;font-size:14px}
+.previous-squad-groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.previous-squad-group{background:#f5f8f4;border-radius:9px;padding:12px;min-width:0}
+.previous-squad-group h4{margin:0 0 8px;color:#17643f;font-size:13px}
+.previous-squad-group ul{list-style:none;padding:0;margin:0;display:grid;gap:7px}
+.previous-squad-group li{font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.previous-squad-note{margin-top:12px}
+@media(max-width:900px){.previous-squad-groups{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.previous-squad-card{padding:14px}.previous-squad-group{padding:10px}.previous-squad-group li{font-size:13px}.previous-squad-card .squad-left{margin-left:3px}}
