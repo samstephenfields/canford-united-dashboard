@@ -78,11 +78,14 @@
     '</span><strong class="case-rank">'+r.points+' pts</strong>'+
     '<span class="case-points">Provisional '+rankText(r.position)+'</span></div>';
   }).join('')+
-   '<div class="briefing-opposition-impact"><h4>What it means against '+esc(opponent)+'</h4>'+
-   ['win','draw'].map(code=>{
-    const r=provisionalNextResult(next,code);
-    return r?'<p><strong>'+ (code==='win'?'Win':'Draw')+'</strong> '+esc(oppositionImpact(r,opponent,code))+'</p>':'';
-   }).join('')+'</div>';
+   (()=>{
+    const win=provisionalNextResult(next,'win'),draw=provisionalNextResult(next,'draw');
+    if(!win||!draw)return '';
+    const first=oppositionImpact(win,opponent,'win').replace(/\.$/,'');
+    const pts=n=>Math.abs(n)+'-point';
+    const second=draw.gap>0?'maintains our '+pts(draw.gap)+' advantage':draw.gap<0?'leaves us '+Math.abs(draw.gap)+' '+(Math.abs(draw.gap)===1?'point':'points')+' behind':'keeps us level on points';
+    return '<div class="briefing-opposition-impact"><p>'+esc(first+', while a draw '+second+'.')+'</p></div>';
+   })();
  }
  function renderScoutingSelector(){
   const data=STATE.data;
