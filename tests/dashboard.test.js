@@ -70,6 +70,12 @@ assert(!app.includes('function sharePredictions()'));
 assert(!app.includes('STATE.picks'));
 assert(!app.includes('F.forecast('),'On-screen computations must not use season-end forecasts');
 assert(app.includes('function provisionalNextResult('));
+assert(app.includes('function recentOpponentForm('));
+assert(app.includes('Match dates require verification'));
+assert(app.includes("fetch('data/squad.json',{cache:'no-cache'})"));
+assert(app.includes("fetch('data/season.json',{cache:'no-cache'})"));
+assert(!app.includes('?ts='+ 'Date.now()'));
+
 const footer=html.slice(html.indexOf('<footer'));
 assert(footer.includes('NonLeagueMatters'));
 
