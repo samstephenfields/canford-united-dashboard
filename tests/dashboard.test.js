@@ -214,7 +214,7 @@ function dashboard(){
  const document={getElementById:el,querySelectorAll(){return []},execCommand(){return false}};
  const window={CanfordForecast:F,location:{href:canonical,hash:''}};
  const fetch=async url=>({ok:true,json:async()=>url.includes('squad.json')?squad:data});
- const injected=app.replace(/\n init\(\);/, '\n window.__canfordTest={provisionalNextResult};\n init();');
+ const injected=app.replace(/\n init\(\);/, '\n window.__canfordTest={provisionalNextResult,oppositionImpact};\n init();');
  assert(injected.includes('window.__canfordTest'));
  vm.runInNewContext(injected,{document,window,fetch,Date,Intl,URL,console:{
   error(error){errors.push(String(error));},log(){}
@@ -312,6 +312,17 @@ async function run(){
   assert.equal(win.points,current+3);
   assert.equal(draw.points,current+1);
   assert.equal(loss.points,current);
+  const opp=F.opponent(fixture,data.team),oppPoints=data.standings.find(r=>r.name===opp).points;
+  assert.equal(win.opponentPoints,oppPoints);
+  assert.equal(draw.opponentPoints,oppPoints+1);
+  assert.equal(loss.opponentPoints,oppPoints+3);
+  assert.equal(win.gap,current-oppPoints+3);
+  assert.equal(draw.gap,current-oppPoints);
+  const impact=site.window.__canfordTest.oppositionImpact;
+  assert.match(impact({beforeGap:0,gap:3},'Stars FC','win'),/above Stars FC, 3 points clear/);
+  assert.match(impact({beforeGap:-1,gap:-1},'Stars FC','draw'),/gap to Stars FC at 1 point/);
+  assert.match(impact({beforeGap:-3,gap:0,goalDifferenceGap:1},'Stars FC','win'),/level on points.*ahead on goal difference/);
+  assert.match(impact({beforeGap:15,gap:18},'Poppies','win'),/15 points to 18 points/);
   for(const item of [win,draw,loss])
    assert(item.position>=1 && item.position<=data.standings.length);
  }
