@@ -42,4 +42,15 @@ class SyncTests(unittest.TestCase):
         self.assertEqual(len(results),2)
         canford=next(t for t in table if t['name']=='Canford United')
         self.assertEqual((canford['gf'],canford['ga']),(2,4))
+    def test_verified_club_dates_survive_external_refresh(self):
+        incoming = [
+            dict(date="2026-11-28", home="Canford United", away="Parley", homeScore=0, awayScore=4),
+            dict(date="2026-11-28", home="Stars FC", away="Canford United", homeScore=2, awayScore=1),
+            dict(date="2026-11-28", home="Stars FC", away="Parley", homeScore=1, awayScore=0),
+        ]
+        dates = {"Canford United|Parley": "2026-09-19", "Stars FC|Canford United": "2026-09-12"}
+        actual = sync.preserve_club_dates(incoming, dates)
+        self.assertEqual([r["date"] for r in actual], ["2026-09-12", "2026-09-19", "2026-11-28"])
+        self.assertEqual(actual[1]["awayScore"], 4)
+        self.assertEqual(incoming[0]["date"], "2026-11-28")
 if __name__=='__main__':unittest.main()
