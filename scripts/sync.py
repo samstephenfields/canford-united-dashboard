@@ -175,6 +175,18 @@ def fixtures_from_api(raw,results,previous):
             output[pair]=old
     return sorted(output.values(),key=lambda r:(r['date'],r['home']))
 
+def preserve_club_dates(results, verified_dates):
+    corrected = []
+    for result in results:
+        row = result.copy()
+        if TEAM in (row["home"], row["away"]):
+            key = row["home"] + "|" + row["away"]
+            if key in verified_dates:
+                row["date"] = verified_dates[key]
+        corrected.append(row)
+    return sorted(corrected, key=lambda r: (r["date"], r["home"], r["away"]))
+
+
 def sync():
     previous=json.loads(DATA_PATH.read_text(encoding='utf-8'))
     # NonLeagueMatters is the primary league-wide results source. It includes
@@ -197,6 +209,10 @@ def sync():
     for pair, old in old_results.items():
         if (fresh[pair]["homeScore"], fresh[pair]["awayScore"]) != (old["homeScore"], old["awayScore"]):
             raise ValueError("NonLeagueMatters score differs from verified result: " + str(pair))
+    # The club tracker is authoritative for verified Canford fixture dates.
+    # External feeds sometimes assign their refresh date to historical results.
+    verified_dates = previous.get("clubVerifiedDates", {})
+    incoming = preserve_club_dates(incoming, verified_dates)
     standings = {name: dict(name=name, played=0, won=0, drawn=0, lost=0,
                             gf=0, ga=0, gd=0, points=0) for name in expected}
     for r in incoming:

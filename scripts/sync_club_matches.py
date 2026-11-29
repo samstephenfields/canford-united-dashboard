@@ -95,11 +95,14 @@ def main():
     data = json.loads(DATA.read_text(encoding="utf-8"))
     table = {row["name"]: row for row in data["standings"]}
     old = {(r["home"], r["away"]): r for r in data["results"]}
+    verified_dates = dict(data.get("clubVerifiedDates", {}))
+    original_dates = verified_dates.copy()
     changed = 0
     for match in matches:
         pair = (match["home"], match["away"])
         if match["home"] not in table or match["away"] not in table:
             raise ValueError("Unknown league opponent: " + str(pair))
+        verified_dates["|".join(pair)] = match["date"]
         previous = old.get(pair)
         if previous == match:
             continue
@@ -110,7 +113,7 @@ def main():
             apply_result_delta(table, match, 1)
         old[pair] = match
         changed += 1
-    if not changed:
+    if not changed and verified_dates == original_dates:
         print("Club results already current")
         return
     for row in table.values():
@@ -118,6 +121,7 @@ def main():
             row["played"], row["won"], row["drawn"], row["lost"], row["gf"], row["ga"]
         ) < 0:
             raise ValueError("Standings validation failed for " + row["name"])
+    data["clubVerifiedDates"] = verified_dates
     data["results"] = sorted(old.values(), key=lambda r: (r["date"], r["home"], r["away"]))
     data["standings"] = sorted(table.values(), key=lambda r: (-r["points"], -r["gd"], r["name"]))
     finished = set(old)
