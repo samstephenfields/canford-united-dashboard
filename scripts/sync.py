@@ -197,11 +197,18 @@ def refresh_fixtures():
         data["scheduledFixtures"] = fixtures_from_api(incoming, data["results"], data)
         today = dt.datetime.now(dt.timezone.utc).date().isoformat()
         data["scheduledFixtures"] = [f for f in data["scheduledFixtures"] if f["date"] >= today]
+        data["fixtureCheckStatus"] = "ok"
+        data["fixturesCheckedAt"] = dt.datetime.now(dt.timezone.utc).isoformat()
         tmp = DATA_PATH.with_suffix(".tmp")
         tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         tmp.replace(DATA_PATH)
         print("Upcoming fixtures refreshed from NonLeagueMatters")
     except (HTTPError, URLError, TimeoutError, subprocess.TimeoutExpired, ValueError, KeyError, TypeError, OSError) as exc:
+        data["fixtureCheckStatus"] = "failed"
+        data["fixturesCheckedAt"] = dt.datetime.now(dt.timezone.utc).isoformat()
+        tmp = DATA_PATH.with_suffix(".tmp")
+        tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        tmp.replace(DATA_PATH)
         print("::warning::NonLeagueMatters fixtures unavailable; retaining saved fixtures: " + str(exc))
 
 
@@ -226,7 +233,7 @@ def sync():
     if any(r["date"] < "2026-07-01" or r["date"] > dt.date.today().isoformat() for r in incoming):
         raise ValueError("Result outside current season")
     # Reject implausible date collapse rather than corrupt opposition form.
-    if len(incoming) > 10 and len({r["date"] for r in incoming}) < 3:
+    if len(incoming) > 10 and (len({r["date"] for r in incoming}) < 3 or any(sum(1 for r in incoming if r["date"] == day) > len(expected)//2 for day in {r["date"] for r in incoming})):
         raise ValueError("Suspicious result dates: too few distinct matchdays")
     # Never silently replace a previously verified score.
     for pair, old in old_results.items():
