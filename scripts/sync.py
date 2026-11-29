@@ -221,8 +221,13 @@ def sync():
         raise ValueError("NonLeagueMatters returned fewer results than saved")
     if any(r["home"] not in expected or r["away"] not in expected for r in incoming):
         raise ValueError("Unexpected club in NonLeagueMatters results")
-    if any(r["date"] < "2026-07-01" or r["date"] > "2027-07-01" for r in incoming):
+    if len(incoming) != len(fresh):
+        raise ValueError("Duplicate league fixture")
+    if any(r["date"] < "2026-07-01" or r["date"] > dt.date.today().isoformat() for r in incoming):
         raise ValueError("Result outside current season")
+    # Reject implausible date collapse rather than corrupt opposition form.
+    if len(incoming) > 10 and len({r["date"] for r in incoming}) < 3:
+        raise ValueError("Suspicious result dates: too few distinct matchdays")
     # Never silently replace a previously verified score.
     for pair, old in old_results.items():
         if (fresh[pair]["homeScore"], fresh[pair]["awayScore"]) != (old["homeScore"], old["awayScore"]):
