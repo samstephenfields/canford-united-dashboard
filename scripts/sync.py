@@ -230,7 +230,10 @@ def sync():
         raise ValueError("Unexpected club in NonLeagueMatters results")
     if len(incoming) != len(fresh):
         raise ValueError("Duplicate league fixture")
-    if any(r["date"] < "2026-07-01" or r["date"] > dt.date.today().isoformat() for r in incoming):
+    season_start = int(previous["season"].split("/")[0])
+    start = dt.date(season_start, 7, 1).isoformat()
+    end = min(dt.date.today(), dt.date(season_start + 1, 7, 1)).isoformat()
+    if any(r["date"] < start or r["date"] > end for r in incoming):
         raise ValueError("Result outside current season")
     # Reject implausible date collapse rather than corrupt opposition form.
     if len(incoming) > 10 and (len({r["date"] for r in incoming}) < 3 or any(sum(1 for r in incoming if r["date"] == day) > len(expected)//2 for day in {r["date"] for r in incoming})):
@@ -271,8 +274,8 @@ def sync():
     standings["Poole Borough"]["points"] -= 1
     for row in standings.values():
         row["gd"] = row["gf"] - row["ga"]
-        if row["played"] > 20:
-            raise ValueError("More than 20 games played: " + row["name"])
+        if row["played"] > previous["totalMatchesPerTeam"]:
+            raise ValueError("More games than season maximum: " + row["name"])
     next_data["results"] = incoming
     next_data["standings"] = sorted(standings.values(),
                                    key=lambda r: (-r["points"], -r["gd"], r["name"]))
