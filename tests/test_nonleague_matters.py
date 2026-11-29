@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from nonleague_matters import extract
+from nonleague_matters import extract, extract_fixtures
 
 
 class NonLeagueMattersTests(unittest.TestCase):
@@ -20,6 +20,20 @@ class NonLeagueMattersTests(unittest.TestCase):
         self.assertEqual(rows[0]["away"], "Canford United")
         self.assertEqual(rows[0]["awayScore"], 4)
         self.assertEqual(rows[1]["home"], "Stars FC")
+
+    def test_fixtures_with_table_date_headers(self):
+        html = """<h1>Dorset Senior League</h1>
+        <h3>Fixtures - December 2026</h3><table>
+        <tr><td colspan="5">Saturday 12th December 2026</td></tr>
+        <tr><td>DORS</td><td>Bournemouth Reserves</td><td><img alt="v"></td><td>Canford United</td><td>14:00</td></tr>
+        <tr><td colspan="5">Saturday 19th December 2026</td></tr>
+        <tr><td>DORS</td><td>Canford United</td><td>V</td><td>Stars</td><td>14:00</td></tr>
+        </table>"""
+        rows = extract_fixtures(html)
+        self.assertEqual(rows, [
+            {"fixtureDateTime": "2026-12-12T14:00:00", "homeTeam": "Bournemouth Poppies Reserves", "awayTeam": "Canford United"},
+            {"fixtureDateTime": "2026-12-19T14:00:00", "homeTeam": "Canford United", "awayTeam": "Stars FC"},
+        ])
 
     def test_empty_page_rejected(self):
         with self.assertRaises(ValueError):
