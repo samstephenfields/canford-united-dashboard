@@ -486,7 +486,7 @@
       "venue": "Venue TBC"
     }
   ],
-  "lastCheckedAt": "2026-11-29T11:55:16Z",
+  "lastCheckedAt": "2026-11-29T12:03:39Z",
   "lastCheckStatus": "failed",
   "manualVerifiedAt": "2026-11-14",
   "resultsSourceUrl": "https://www.nonleaguematters.co.uk/divisions/117/",
@@ -504,6 +504,6 @@
     "Canford United|Tisbury United": "2026-11-21"
   },
   "fixtureCheckStatus": "failed",
-  "fixturesCheckedAt": "2026-11-29T11:55:17.021727+00:00",
+  "fixturesCheckedAt": "2026-11-29T12:03:39.852044+00:00",
   "lastCheckIssue": "The latest data could not be verified; results may be out of date."
 }
