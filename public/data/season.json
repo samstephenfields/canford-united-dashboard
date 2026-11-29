@@ -134,11 +134,74 @@
   ],
   "results": [
     {
+      "date": "2026-09-05",
+      "home": "Canford United",
+      "away": "Poole Borough",
+      "homeScore": 8,
+      "awayScore": 1
+    },
+    {
+      "date": "2026-09-12",
+      "home": "Stars FC",
+      "away": "Canford United",
+      "homeScore": 2,
+      "awayScore": 1
+    },
+    {
       "date": "2026-09-19",
       "home": "Canford United",
       "away": "Parley",
       "homeScore": 0,
       "awayScore": 4
+    },
+    {
+      "date": "2026-09-26",
+      "home": "Shaftesbury Reserves",
+      "away": "Canford United",
+      "homeScore": 6,
+      "awayScore": 4
+    },
+    {
+      "date": "2026-10-03",
+      "home": "Canford United",
+      "away": "Bournemouth Sports Reserves",
+      "homeScore": 1,
+      "awayScore": 2
+    },
+    {
+      "date": "2026-10-10",
+      "home": "Canford United",
+      "away": "Cobham Sports Reserves",
+      "homeScore": 2,
+      "awayScore": 1
+    },
+    {
+      "date": "2026-10-17",
+      "home": "Westland Sports Reserves",
+      "away": "Canford United",
+      "homeScore": 1,
+      "awayScore": 4
+    },
+    {
+      "date": "2026-11-07",
+      "home": "Canford United",
+      "away": "Westland Sports Reserves",
+      "homeScore": 0,
+      "awayScore": 0
+    },
+    {
+      "date": "2026-11-14",
+      "home": "Bournemouth Sports Reserves",
+      "away": "Canford United",
+      "homeScore": 2,
+      "awayScore": 4
+    },
+    {
+      "date": "2026-11-21",
+      "home": "Canford United",
+      "away": "Tisbury United",
+      "homeScore": 2,
+      "awayScore": 1
     },
     {
       "date": "2026-11-24",
@@ -171,13 +234,6 @@
     {
       "date": "2026-11-24",
       "home": "Bournemouth Sports Reserves",
-      "away": "Canford United",
-      "homeScore": 2,
-      "awayScore": 4
-    },
-    {
-      "date": "2026-11-24",
-      "home": "Bournemouth Sports Reserves",
       "away": "Maiden Newton & Cattistock",
       "homeScore": 2,
       "awayScore": 5
@@ -194,41 +250,6 @@
       "home": "Bournemouth Sports Reserves",
       "away": "Westland Sports Reserves",
       "homeScore": 2,
-      "awayScore": 0
-    },
-    {
-      "date": "2026-11-24",
-      "home": "Canford United",
-      "away": "Bournemouth Sports Reserves",
-      "homeScore": 1,
-      "awayScore": 2
-    },
-    {
-      "date": "2026-11-24",
-      "home": "Canford United",
-      "away": "Cobham Sports Reserves",
-      "homeScore": 2,
-      "awayScore": 1
-    },
-    {
-      "date": "2026-11-24",
-      "home": "Canford United",
-      "away": "Poole Borough",
-      "homeScore": 8,
-      "awayScore": 1
-    },
-    {
-      "date": "2026-11-24",
-      "home": "Canford United",
-      "away": "Tisbury United",
-      "homeScore": 2,
-      "awayScore": 1
-    },
-    {
-      "date": "2026-11-24",
-      "home": "Canford United",
-      "away": "Westland Sports Reserves",
-      "homeScore": 0,
       "awayScore": 0
     },
     {
@@ -339,13 +360,6 @@
     {
       "date": "2026-11-24",
       "home": "Shaftesbury Reserves",
-      "away": "Canford United",
-      "homeScore": 6,
-      "awayScore": 4
-    },
-    {
-      "date": "2026-11-24",
-      "home": "Shaftesbury Reserves",
       "away": "Parley",
       "homeScore": 3,
       "awayScore": 2
@@ -356,13 +370,6 @@
       "away": "Bournemouth Poppies Reserves",
       "homeScore": 6,
       "awayScore": 0
-    },
-    {
-      "date": "2026-11-24",
-      "home": "Stars FC",
-      "away": "Canford United",
-      "homeScore": 2,
-      "awayScore": 1
     },
     {
       "date": "2026-11-24",
@@ -440,13 +447,6 @@
       "away": "Shaftesbury Reserves",
       "homeScore": 3,
       "awayScore": 3
-    },
-    {
-      "date": "2026-11-24",
-      "home": "Westland Sports Reserves",
-      "away": "Canford United",
-      "homeScore": 1,
-      "awayScore": 4
     },
     {
       "date": "2026-11-24",
