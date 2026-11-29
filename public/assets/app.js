@@ -184,8 +184,11 @@
   const target=$('previous-meeting-squad');
   const panels=upcomingScheduledFixtures().slice(0,2).map(next=>{
    const markup=previousSquadMarkup(next);
-   if(!markup)return '';
    const opponent=F.opponent(next,STATE.data.team);
+   if(!markup){
+    const hasMeeting=STATE.data.results.some(r=>r.date<next.date&&((r.home===STATE.data.team&&r.away===opponent)||(r.away===STATE.data.team&&r.home===opponent)));
+    return '<div class="previous-squad-na"><strong>'+esc(opponent)+' · '+esc(shortDate(next.date))+' ('+(next.home===STATE.data.team?'H':'A')+')</strong><p>N/A · '+(hasMeeting?'No verified reverse fixture recorded':'No previous meeting this season')+'</p></div>';
+   }
    return '<details class="previous-squad-fixture"><summary>'+esc(opponent)+' · '+esc(shortDate(next.date))+' ('+(next.home===STATE.data.team?'H':'A')+')</summary><div class="previous-squad-content">'+markup+'</div></details>';
   }).filter(Boolean);
   target.hidden=!panels.length;
