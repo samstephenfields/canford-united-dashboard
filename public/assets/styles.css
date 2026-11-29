@@ -521,3 +521,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  .section-heading-row{margin-bottom:14px}
 }
 @media(max-width:480px){.form-stat-strip{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.form-stat{min-width:0;padding:10px 6px}.form-stat span{font-size:11px;line-height:1.35;overflow-wrap:anywhere}.form-stat strong{font-size:23px}}
+
+.previous-squad-fixture{border-top:1px solid #dce7de;margin-top:10px}
+.previous-squad-fixture summary{cursor:pointer;font-weight:750;color:#20563e;min-height:44px;padding:12px 0;line-height:1.4}
+.previous-squad-content{padding-bottom:10px}
+.previous-squad-upcoming{font-weight:700;font-size:13px;color:#20563e;margin:0 0 6px}
