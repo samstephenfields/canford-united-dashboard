@@ -486,3 +486,67 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .squad-table thead th{position:sticky;top:0;z-index:3;background:#eff5f0;box-shadow:0 1px 0 #dce8df}
 .squad-table thead th:first-child{position:sticky;top:0;left:0;z-index:4;background:#eff5f0;box-shadow:1px 1px 0 #dce8df}
 @media(max-width:720px){.squad-scroll{max-height:min(62vh,480px)}}
+
+/* Touch-first layout: phones, tablets and short landscape screens. */
+.mobile-section-nav,.mobile-table-hint{display:none}
+@media(max-width:1024px) and (pointer:coarse), (max-width:720px){
+ .site-shell{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+ .mobile-section-nav{position:fixed;z-index:20;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px max(8px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));background:#fff;border-top:1px solid #d9e3da;box-shadow:0 -4px 16px rgba(8,60,45,.09)}
+ .mobile-section-nav a{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;min-height:52px;padding:4px;color:#20563e;font-size:12px;font-weight:750;line-height:1.2;text-align:center}
+ .mobile-section-nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ .mobile-section-nav a:focus-visible{outline-offset:-3px}
+ .site-header nav{display:none}
+ .header-inner{display:flex;height:auto;min-height:64px;padding:8px 0;gap:12px}
+ .header-link{margin-left:auto}
+ .section,.matchweek-opposition{scroll-margin-top:14px}
+ .section-intro,.briefing-info,.decision-note,.scout-card-meta{font-size:14px;line-height:1.5}
+ .scout-select-wrap select,.squad-sort-control select{font-size:16px;min-height:48px;max-width:100%}
+ .form-timeline .form-badge{min-width:48px;min-height:48px}
+ .form-timeline{scrollbar-width:thin;overscroll-behavior-x:contain}
+ .table-scroll{overflow-x:auto;overscroll-behavior-x:contain;max-width:100%;-webkit-overflow-scrolling:touch}
+ .table-card .table-scroll table{min-width:560px;table-layout:auto;font-size:13px}
+ .table-card table th:nth-child(n),.table-card table td:nth-child(n){display:table-cell;width:auto;padding:12px 8px}
+ .table-card table th.pos-col,.table-card table td:first-child{min-width:32px;text-align:center}
+ .table-card table th.club-col,.table-card table td:nth-child(2){min-width:154px;max-width:190px;text-align:left;position:sticky;left:0;background:#fff;box-shadow:1px 0 0 #e4e9e2}
+ .table-card table thead th.club-col{background:#f5f7f4}
+ .table-card table tr.our-team td:nth-child(2){background:#ebf9ed}
+ .mobile-table-hint{display:block;margin:0;padding:9px 12px;background:#f3f7f2;color:#496756;font-size:12px;border-bottom:1px solid #e4e9e2}
+ .squad-scroll{max-height:min(55vh,480px)}
+ .squad-table{min-width:720px}
+ .squad-table th:first-child{min-width:140px;max-width:155px}
+ .squad-table tbody th,.squad-table tbody td{font-size:13px}
+ .squad-table thead th{font-size:12px;white-space:normal}
+ .squad-table thead th:nth-last-child(2){white-space:normal}
+ .squad-table th:nth-last-child(2),.squad-table td:nth-last-child(2){min-width:118px}
+ .squad-card-bottom{padding:14px}
+ .footer{margin-top:40px}
+}
+@media(max-width:480px){
+ .wrap{width:calc(100% - 24px)}
+ .hero-inner{padding:22px 0;gap:18px}
+ .hero h1{font-size:clamp(30px,8.7vw,42px)}
+ .hero-copy p{margin-bottom:14px}
+ .section{padding-top:28px}
+ .section-topline{align-items:flex-start;flex-wrap:wrap}
+ .section h2{font-size:25px}
+ .decision-card,.scout-card{padding:14px}
+ .briefing-scenarios{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .briefing-case{min-width:0;padding:10px 5px}
+ .briefing-case .case-rank{font-size:21px}
+ .briefing-case .case-points{font-size:11px;overflow-wrap:anywhere}
+ .form-stat-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .scout-select-wrap,.squad-sort-control{width:100%}
+ .squad-sort-control{white-space:normal}
+ .squad-sort-control select{min-width:0;width:70%}
+ .scout-card-title{overflow-wrap:anywhere}
+}
+@media(min-width:701px) and (max-width:1050px) and (orientation:landscape) and (max-height:600px) and (pointer:coarse){
+ .site-shell{padding-bottom:calc(54px + env(safe-area-inset-bottom,0px))}
+ .mobile-section-nav a{flex-direction:row;gap:6px;min-height:44px}
+ .mobile-section-nav svg{width:18px;height:18px}
+ .squad-scroll{max-height:55vh}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{transition-duration:0.01ms!important;animation-duration:0.01ms!important}
+}
