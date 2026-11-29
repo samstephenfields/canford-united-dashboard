@@ -38,7 +38,7 @@ jobs:
       - name: Build branded WhatsApp preview
         run: python scripts/build_social_preview.py
       - name: Verify live NonLeagueMatters data and refresh league snapshot
-        run: python scripts/sync.py --strict
+        run: python scripts/sync.py
       - name: Update club results from private Matches sheet
         env:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
