@@ -529,3 +529,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 
 .previous-squad-na{border-top:1px solid #dce7de;margin-top:10px;padding:12px 0;color:#20563e;font-size:14px;overflow-wrap:anywhere}
 .previous-squad-na p{margin:4px 0 0;color:#526d5c;font-size:13px}
+
+.briefing-opposition-impact{grid-column:1/-1;border-top:1px solid #dce7de;margin-top:6px;padding:12px 0 0;min-width:0}
+.briefing-opposition-impact h4{font-size:14px;margin:0 0 8px;color:#20563e}
+.briefing-opposition-impact p{font-size:14px;line-height:1.45;margin:6px 0;color:#435b4b;overflow-wrap:anywhere}
+.briefing-opposition-impact p strong{color:#17643f;margin-right:5px}
