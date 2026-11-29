@@ -53,3 +53,11 @@ Key files:
 - `scripts/sync.py`: league-data refresh with completeness checks.
 
 Share the clean website URL on WhatsApp. Social previews can remain cached by WhatsApp and other messaging platforms after a page update.
+
+## Maintenance and next-season checklist
+
+The browser loads both public snapshots concurrently with HTTP cache revalidation. League fixtures and results share one source download per Python process. The matchweek briefing calculates the next opponent’s recent five results from the current snapshot and suppresses the summary when duplicate match dates suggest unreliable chronology.
+
+For a new season, archive the old public snapshots, verify the division URL, league membership and disciplinary deductions, set the new season and totalMatchesPerTeam in the new snapshot, reset verified date mappings, update squad snapshot and private connector ranges, and update the remaining season-specific labels, source IDs, parser year filters and tests. Do not automatically reuse the previous season’s results or player totals.
+
+If a deployment fails, the previously published Pages site normally remains available. Fix the cause and start a new workflow on main. Never force-push refreshed data over a concurrent update. A post-deployment rollback is a separate operation and is not automated here.

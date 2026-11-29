@@ -39,6 +39,13 @@
   rows.sort((a,b)=>b.points-a.points||b.gd-a.gd||a.name.localeCompare(b.name));
   return {position:rows.findIndex(r=>r.name===team)+1,points:us.points};
  }
+ function recentOpponentForm(opponent){
+  const results=opponentResults(opponent);
+  if(!results.length)return 'No recorded results';
+  // Do not present an apparent chronology if source dates have collapsed.
+  if(results.some((r,i)=>i>0&&r.date===results[i-1].date))return 'Match dates require verification';
+  return results.slice(-5).map(r=>selfResult(r,opponent).type).join(' · ')+' (oldest to newest)';
+ }
  function renderBriefing(){
   const next=nextScheduledFixture();
   if(!next){
@@ -56,7 +63,8 @@
    '<div class="briefing-opponent">'+esc(opponent)+'</div>'+
    '<div class="briefing-info">'+esc(when)+' · '+esc(next.time||'Kick-off TBC')+' · '+esc(venue)+'</div>'+
    '<div class="briefing-info">Opposition currently '+rankText(teamRank(opponent))+' in the league · '+
-   '<a href="#scouting" id="briefing-scout-link">View scouting details ↗</a></div>';
+   '<a href="#scouting" id="briefing-scout-link">View scouting details ↗</a></div>'+
+   '<div class="briefing-info">Recent opposition results: '+esc(recentOpponentForm(opponent))+'</div>';
   $('briefing-scenarios').innerHTML=[['win','Win'],['draw','Draw'],['loss','Loss']].map(([code,label])=>{
    const r=provisionalNextResult(next,code);
    if(!r)return '';
@@ -324,10 +332,10 @@
    {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
   text('squad-status','Club records · '+date+' snapshot · includes former squad members');
  }
- async function loadSquad(){
+ async function loadSquad(squadRequest){
   try{
-   const response=await fetch('data/squad.json?ts='+Date.now(),{cache:'no-store'});
-   if(!response.ok)throw new Error('Squad data unavailable');
+   const response=await squadRequest;
+   if(!response||!response.ok)throw new Error('Squad data unavailable');
    const json=await response.json();
    const metrics=['appearances','goals','assists','preAssists','goalInvolvements'];
    if(!Array.isArray(json.players)||json.season!==STATE.data.season||json.schemaVersion!==2)
@@ -378,13 +386,14 @@
  }
  async function init(){
   handleInputs();
+  const squadRequest=fetch('data/squad.json',{cache:'no-cache'}).catch(()=>null);
   try{
-   const response=await fetch('data/season.json?ts='+Date.now(),{cache:'no-store'});
+   const response=await fetch('data/season.json',{cache:'no-cache'});
    if(!response.ok)throw new Error('HTTP '+response.status);
    const data=await response.json();
    if(!data.standings||!data.standings.length||!data.results||!data.team)throw new Error('Incomplete data');
    STATE.data=data;
-   renderStats();renderScoutingSelector();renderBriefing();renderTable();await loadSquad();
+   renderStats();renderScoutingSelector();renderBriefing();renderTable();await loadSquad(squadRequest);
   }catch(err){
    text('data-status-text','Results unavailable');
    $('briefing-match').innerHTML='<div class="loading-state">Season data is temporarily unavailable. Please try again later.</div>';

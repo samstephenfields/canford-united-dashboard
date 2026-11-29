@@ -70,6 +70,12 @@ assert(!app.includes('function sharePredictions()'));
 assert(!app.includes('STATE.picks'));
 assert(!app.includes('F.forecast('),'On-screen computations must not use season-end forecasts');
 assert(app.includes('function provisionalNextResult('));
+assert(app.includes('function recentOpponentForm('));
+assert(app.includes('Match dates require verification'));
+assert(app.includes("fetch('data/squad.json',{cache:'no-cache'})"));
+assert(app.includes("fetch('data/season.json',{cache:'no-cache'})"));
+assert(!app.includes('?ts='+ 'Date.now()'));
+
 const footer=html.slice(html.indexOf('<footer'));
 assert(footer.includes('NonLeagueMatters'));
 
@@ -166,8 +172,13 @@ assert(cssMobile.includes('(orientation:landscape) and (max-height:600px)'),
  'Short landscape viewports must receive mobile-specific layout');
 assert(cssMobile.includes('.squad-scroll{width:100%;max-width:100%;touch-action:pan-x pan-y}'),
  'Statistics table must remain independently scrollable');
-assert(html.includes('styles.css?v=20261112-mobile-landscape'),
+assert(html.includes('styles.css?v=20261129-touch-first'),
  'Updated mobile CSS must bypass browser caches');
+assert(html.includes('class="mobile-section-nav"'));
+assert(html.includes('Swipe sideways for all league columns.'));
+assert(stylesheet.includes('env(safe-area-inset-bottom,0px)'));
+assert(stylesheet.includes('prefers-reduced-motion:reduce'));
+assert(stylesheet.includes('min-width:48px;min-height:48px'));
 assert(!html.includes('>GI</abbr>'));
 assert(html.includes('Review any league opponent, including teams already played twice.'));
 assert(html.includes('A squad-level average, not individual defensive responsibility.'));
